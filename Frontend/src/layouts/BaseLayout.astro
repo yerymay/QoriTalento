@@ -1,6 +1,7 @@
 ﻿---
 import '../styles/global.css';
 import Toast from '../modules/compartido/components/Toast.astro';
+import AvisoSinConexion from '../modules/compartido/components/AvisoSinConexion.astro';
 interface Props { title: string; systemAppearance?: boolean }
 const { title, systemAppearance=false } = Astro.props;
 ---
@@ -24,6 +25,7 @@ const { title, systemAppearance=false } = Astro.props;
   </head>
   <body class="min-h-screen bg-canvas text-slate-900 dark:text-slate-50">
     <a href="#contenido" class="q-skip">Saltar al contenido</a>
+    <AvisoSinConexion />
     <slot />
     <Toast />
     <script>

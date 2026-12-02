@@ -1,0 +1,364 @@
+.error404-page {
+  --e-bg: var(--color-canvas);
+  --e-surface: var(--color-panel);
+  --e-border: var(--ui-border);
+  --e-text: var(--color-slate-900);
+  --e-muted: var(--color-slate-600);
+  --e-accent: var(--color-sky-700);
+  --e-accent-text: var(--color-sky-800);
+  min-height: 100vh;
+  color: var(--e-text);
+  background-color: var(--e-bg);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-slate-400) 28%, transparent) 0.7px, transparent 0.8px);
+  background-size: 24px 24px;
+}
+
+.dark .error404-page {
+  --e-text: var(--color-slate-50);
+  --e-muted: var(--color-slate-300);
+  --e-accent-text: var(--color-sky-300);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-slate-500) 26%, transparent) 0.7px, transparent 0.8px);
+}
+
+.error404-header {
+  border-bottom: 1px solid var(--e-border);
+  background: var(--e-surface);
+}
+
+.error404-header-inner {
+  max-width: 1200px;
+  min-height: 72px;
+  margin: auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.error404-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.error404-brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--e-accent);
+}
+
+.error404-nav,
+.error404-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.error404-nav a,
+.error404-recovery a {
+  color: var(--e-muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.error404-nav a:hover,
+.error404-recovery a:hover {
+  color: var(--e-text);
+}
+
+.error404-header-actions {
+  gap: 12px;
+}
+
+.error404-theme,
+.error404-login {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--e-border);
+  border-radius: 8px;
+  background: var(--e-surface);
+  transition: background 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.error404-theme {
+  width: 44px;
+  flex: none;
+}
+
+.error404-theme svg {
+  width: 19px;
+  height: 19px;
+}
+
+.error404-theme [data-error404-moon],
+.dark .error404-theme [data-error404-sun] {
+  display: none;
+}
+
+.dark .error404-theme [data-error404-moon] {
+  display: block;
+}
+
+.error404-login {
+  padding: 0 16px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.error404-theme:hover,
+.error404-login:hover {
+  background: var(--e-border);
+}
+
+.error404-main {
+  display: grid;
+  min-height: calc(100vh - 72px);
+  place-items: center;
+  padding: 64px 20px 112px;
+}
+
+.error404-card {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 560px);
+  padding: 104px 44px 36px;
+  border: 1px solid var(--e-border);
+  border-radius: 14px;
+  background: var(--e-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.error404-card-content {
+  position: relative;
+  z-index: 1;
+}
+
+.error404-watermark {
+  position: absolute;
+  z-index: 0;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(120px, 22vw, 175px);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--color-slate-400) 24%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.dark .error404-watermark {
+  color: color-mix(in srgb, var(--color-slate-500) 22%, transparent);
+}
+
+.error404-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.error404-label {
+  padding: 6px 11px;
+  border: 1px solid var(--color-sky-600);
+  border-radius: 999px;
+  color: var(--e-accent-text);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.error404-card h1 {
+  max-width: 430px;
+  margin-top: 24px;
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.error404-description {
+  max-width: 420px;
+  margin-top: 16px;
+  color: var(--e-muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.error404-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.error404-action {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.error404-action-primary {
+  background: var(--color-sky-700);
+  color: var(--color-white);
+}
+
+.error404-action-primary:hover {
+  background: var(--color-sky-800);
+}
+
+.error404-action-secondary {
+  border-color: var(--e-border);
+  color: var(--e-text);
+  background: var(--e-surface);
+}
+
+.error404-action-secondary:hover {
+  background: var(--e-bg);
+}
+
+.error404-action:active,
+.error404-theme:active,
+.error404-login:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+.error404-recovery {
+  margin-top: 34px;
+  padding-top: 25px;
+  border-top: 1px solid var(--e-border);
+}
+
+.error404-recovery p {
+  margin-bottom: 12px;
+  color: var(--e-muted);
+  font-size: 13px;
+}
+
+.error404-recovery nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  row-gap: 8px;
+}
+
+.error404-recovery a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+}
+
+.error404-recovery a:hover {
+  text-decoration-color: currentColor;
+}
+
+.error404-page a:focus-visible,
+.error404-page button:focus-visible {
+  outline: 2px solid var(--color-sky-600);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .error404-header-inner {
+    flex-wrap: wrap;
+    column-gap: 12px;
+    row-gap: 0;
+    padding: 12px 20px 0;
+  }
+
+  .error404-nav {
+    order: 3;
+    width: 100%;
+    min-height: 52px;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .error404-nav a {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .error404-header-actions {
+    margin-left: auto;
+    gap: 8px;
+  }
+
+  .error404-login {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .error404-main {
+    min-height: calc(100vh - 121px);
+    padding: 48px 20px 88px;
+  }
+
+  .error404-card {
+    padding: 84px 24px 30px;
+  }
+
+  .error404-watermark {
+    top: 14px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    font-size: 110px;
+  }
+
+  .error404-card h1 {
+    margin-top: 22px;
+  }
+
+  .error404-actions {
+    flex-direction: column;
+  }
+
+  .error404-action {
+    width: 100%;
+  }
+
+  .error404-recovery nav {
+    column-gap: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error404-page a,
+  .error404-page button {
+    transition: none;
+  }
+
+  .error404-action:active,
+  .error404-theme:active,
+  .error404-login:active {
+    transform: none;
+  }
+}

@@ -382,3 +382,17 @@ Se integraron se?ales de progreso, ?xito, error y cancelaci?n seg?n la acci?n en
 - Frontend check: 119 archivos, 0 errores/advertencias/sugerencias; build: 21 rutas. seguimiento.browser.mjs y regresión postulante-ui.browser.mjs aprobadas. Incluyen espera real de actualización periódica, teclado/foco, cinco estados UI y recuperación. Navegador con API simulada; integración real HTTP/MySQL verificada por separado.
 - Capturas 1440/390 claro/oscuro en .impeccable/review/m08-{1440,390}-{light,dark}.png; lista en m08-list-desktop.png y m08-list-mobile.png. Tokens Inter/Sky y componentes de DESIGN.md conservados.
 - RSF30 consulta de postulaciones por oferta se verifica con M07; RSF31 enlaza las decisiones M07 con la consulta M08; RSF32 y la línea de progreso UI-RF-10 se verifican en M08. El selector de M07 solo ofrece transiciones autorizadas por B-08. No se amplían reglas de negocio ni se declara terminada la validación IHC. Ver [M08-IMPLEMENTACION.md](M08-IMPLEMENTACION.md).
+
+## Evidencia — recuperación 404, error 500 y sin red (2026-11-30)
+
+- `404.astro` orienta ante rutas inexistentes y ofrece retorno al inicio, ofertas e inicio de sesión. En Astro estático se genera `404.html`; el alojamiento debe servirlo para rutas no encontradas.
+- Las respuestas 500 del cliente HTTP ya no presentan mensajes internos del servidor. El listado de ofertas muestra una alerta contextual con reintento sin borrar la búsqueda.
+- El aviso compartido de desconexión aparece al activar Offline, conserva el contenido del formulario mientras la página sigue abierta y desaparece al recuperar la conexión. No se declara persistencia tras recarga sin red.
+- Prueba de navegador con API simulada: HTTP 404 y retorno, formulario conservado en Offline, HTTP 500 sin detalle interno y recuperación por reintento. Capturas 1440/390 px en claro y oscuro y registro en [evidencias/recuperacion/VALIDACION.md](evidencias/recuperacion/VALIDACION.md).
+- Rediseño posterior de la pantalla 404: tarjeta editorial de 560 px, navegación propia, tema claro/oscuro con tokens Sky y neutros de Qori Talento y patrón de puntos. La prueba de navegador se repitió con contraste mínimo 4.5:1 en los elementos textuales evaluados, cambio de tema y ausencia de desbordamiento horizontal en 390 px. Los enlaces y el HTTP 404 siguen funcionando.
+- Vista 500 temporal con la misma navegación de recuperación que la 404, tokens Sky/neutros y ámbar solo en el estado. El componente se usa también ante HTTP 500 en el listado de ofertas; reintenta una vez sin perder el filtro. `500.html` es una referencia estática y no se monta automáticamente para errores de la API. Prueba de navegador y capturas 1440/390 claro/oscuro en [evidencias/recuperacion/VALIDACION.md](evidencias/recuperacion/VALIDACION.md).
+
+## Evidencia — franja de estado de conexión (2026-12-02)
+
+- La franja global informa solo la conexión del navegador: permanece visible sin conexión y muestra «Conexión restablecida» durante cuatro segundos al regresar. En el espacio de trabajo aparece bajo la barra superior; las acciones conservan sus mensajes específicos.
+- Verificación en navegador en Mis ofertas con sesión y API simuladas: desconexión, reconexión, nueva desconexión antes de que termine el aviso y ocultación posterior. Capturas 1440/390 px, claro y oscuro, en `evidencias/conexion/`. Astro check y build aprobados.

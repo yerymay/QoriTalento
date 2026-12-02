@@ -5,6 +5,7 @@ import EmptyState from '../../compartido/components/ui/EmptyState.astro';
 import Skeleton from '../../compartido/components/ui/Skeleton.astro';
 import Badge from '../../compartido/components/ui/Badge.astro';
 import Button from '../../compartido/components/ui/Button.astro';
+import EstadoServicio500 from '../../compartido/components/EstadoServicio500.astro';
 interface Props { owned: boolean }
 const { owned } = Astro.props;
 const Content = owned ? Panel : 'div';
@@ -34,6 +35,7 @@ import VozInline from '../../compartido/components/VozInline.astro';
 
 
     {!owned && <p data-job-count data-job-list-control role="status" class="text-slate-600 dark:text-slate-300" hidden></p>}
+    <EstadoServicio500 embedded />
     <Content class:list={["space-y-5",{"py-5":owned}]} data-job-results>
     <div data-job-list-loading role="status" class="space-y-4"><span class="sr-only"><span data-i18n="revisado.19148f018bd24254">Cargando ofertas</span></span><Skeleton heights={["6rem","6rem","6rem"]} announce={false} /></div>
     <EmptyState data-job-empty align={owned ? "center" : "start"} class="py-10" hidden>
@@ -41,7 +43,7 @@ import VozInline from '../../compartido/components/VozInline.astro';
         <h2 slot="title" data-empty-title class="text-xl font-semibold"></h2><p slot="description" data-empty-text class="mt-2 max-w-prose text-slate-600 dark:text-slate-300"></p>
         {owned && <><Button as="a" variant="primary" data-empty-create href="/reclutador/nueva-oferta">Crear oferta</Button><Button variant="secondary" data-empty-reset type="button" hidden>Limpiar filtros</Button></>}
     </EmptyState>
-    <Alert data-job-list-error tone="error" title="No se pudieron cargar tus ofertas" class="mx-5" hidden><p data-job-list-error-text>Revisa tu conexión e intenta de nuevo.</p><Button slot="action" variant="secondary" data-job-list-retry type="button">Reintentar</Button></Alert>
+    <Alert data-job-list-error tone="error" title={owned ? 'No se pudieron cargar tus ofertas' : 'No se pudieron cargar las ofertas'} class="mx-5" hidden><p data-job-list-error-text>Revisa tu conexión e intenta de nuevo.</p><Button slot="action" variant="secondary" data-job-list-retry type="button">Reintentar</Button></Alert>
     {owned ? <div data-job-list-control hidden>
       <p class="px-5 text-sm text-slate-600 dark:text-slate-300 lg:hidden">Desliza horizontalmente para ver todas las columnas.</p>
       <div class="relative overflow-x-auto" tabindex="0" role="region" aria-label="Tabla de ofertas; desplazamiento horizontal">

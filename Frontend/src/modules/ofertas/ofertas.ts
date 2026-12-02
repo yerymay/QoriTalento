@@ -27,6 +27,8 @@ export function initOfertas() {
   const actionMenus: Array<() => void> = [];
   const clearActionMenus = () => { actionMenus.splice(0).forEach(dispose => dispose()); root.querySelector('[data-action-menus]')?.replaceChildren(); };
   const listError=root.querySelector<HTMLElement>('[data-job-list-error]');
+  const serviceError=root.querySelector<HTMLElement>('[data-job-service-error]');
+  const serviceRetry=serviceError?.querySelector<HTMLButtonElement>('[data-job-list-retry]');
   let session: Session | undefined, job: Job | undefined, page = 1, epoch = 0;
   let hasSaved=false;
   let busy = false, dirty = false, baseline = '', query = new URLSearchParams();
@@ -185,9 +187,12 @@ export function initOfertas() {
       if (trigger.isConnected) trigger.disabled = false;
     }
   }
-  const loadList = async () => {
+  const loadList = async (retrying = false) => {
     const run = ++epoch, loading = el('[data-job-list-loading]'), list = el('[data-job-list]');
-    loading.hidden = false; if(owned){resultPanel?.setAttribute('aria-busy','true');if(createHeader)createHeader.hidden=false;} clearActionMenus(); list.replaceChildren(); el('[data-job-empty]').hidden = true; listError && (listError.hidden = true);
+    loading.hidden = retrying; if(owned){resultPanel?.setAttribute('aria-busy','true');if(createHeader)createHeader.hidden=false;} clearActionMenus(); list.replaceChildren(); el('[data-job-empty]').hidden = true; listError && (listError.hidden = true);
+    if (serviceError && !retrying) serviceError.hidden = true;
+    if (serviceRetry) { serviceRetry.disabled = retrying; serviceRetry.setAttribute('aria-busy', String(retrying)); text(serviceRetry, '[data-retry-label]', retrying ? 'Reintentando…' : 'Reintentar'); }
+    if (resultPanel && !retrying) resultPanel.hidden = false;
     listControls.forEach(control => control.hidden = control===search ? false : true);
     el('[data-job-pagination]').hidden = true; el('[data-job-count]').textContent = '';
     feedback.hidden = true; recovery.hidden = true;
@@ -196,6 +201,8 @@ export function initOfertas() {
     try {
       const result = await ofertas.list(owned, params);
       if (run !== epoch || !session) return;
+      if (serviceError) serviceError.hidden = true;
+      if (resultPanel) resultPanel.hidden = false;
       if (!result.items.length && page > 1) { page = Math.max(1, Math.ceil(result.total / result.page_size)); await loadList(); return; }
       for (const item of result.items) {
         const fragment = el<HTMLTemplateElement>(owned ? '[data-job-row-template]' : '[data-job-card-template]').content.cloneNode(true) as DocumentFragment;
@@ -273,10 +280,11 @@ export function initOfertas() {
       el<HTMLButtonElement>('[data-page-next]').disabled = page >= pages;
     } catch (error) { if (run === epoch) {
       if (error instanceof ApiError && (error.status === 401 || ['ACCOUNT_INACTIVE', 'FORBIDDEN'].includes(error.code ?? ''))) { document.dispatchEvent(new CustomEvent('qori:auth-error', { detail: error })); }
-      else if (listError) { feedback.hidden = true; recovery.hidden = true; listError.hidden = false; }
+      else if (error instanceof ApiError && error.status >= 500 && serviceError) { feedback.hidden = true; recovery.hidden = true; serviceError.hidden = false; if(resultPanel) resultPanel.hidden = true; }
+      else if (listError) { feedback.hidden = true; recovery.hidden = true; if(serviceError) serviceError.hidden = true; if(resultPanel) resultPanel.hidden = false; listError.hidden = false; text(listError, '[data-job-list-error-text]', !navigator.onLine ? 'No hay conexión. Tu búsqueda sigue aquí; vuelve a intentarlo cuando se restablezca la red.' : 'No se pudieron cargar las ofertas. Comprueba la conexión y vuelve a intentarlo.'); }
       else failure(error, true);
     } }
-    finally { if (run === epoch) {loading.hidden = true;resultPanel?.removeAttribute('aria-busy');} }
+    finally { if (run === epoch) {loading.hidden = true;resultPanel?.removeAttribute('aria-busy');if(serviceRetry){serviceRetry.disabled=false;serviceRetry.setAttribute('aria-busy','false');text(serviceRetry,'[data-retry-label]','Reintentar');}} }
   };
   const load = async () => {
     if (!session) return;
@@ -416,7 +424,8 @@ window.addEventListener('pagehide',()=>size.disconnect());
   root.querySelector('[data-reset-search]')?.addEventListener('click',resetSearch);
   root.querySelector('[data-page-prev]')?.addEventListener('click', () => { if (!busy && page > 1) { page--; void load(); } });
   root.querySelector('[data-page-next]')?.addEventListener('click', () => { if (busy) return; page++; void load(); });
-  root.querySelector('[data-job-list-retry]')?.addEventListener('click', () => void loadList());
+  listError?.querySelector('[data-job-list-retry]')?.addEventListener('click', () => void loadList());
+  serviceRetry?.addEventListener('click', () => void loadList(true));
   el('[data-job-retry]').addEventListener('click', () => void load());
   document.addEventListener('qori:session', event => { session = (event as CustomEvent<Session>).detail; void load(); });
   document.addEventListener('qori:session-cleared', () => {
