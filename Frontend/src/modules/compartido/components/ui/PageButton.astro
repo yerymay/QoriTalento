@@ -1,0 +1,12 @@
+---
+import Button from './Button.astro';
+import type { HTMLAttributes } from 'astro/types';
+type Props = Omit<HTMLAttributes<'button'>,'disabled'> & { direction: 'previous' | 'next'; disabled?: boolean };
+const {direction,...attrs}=Astro.props;
+const previous=direction==='previous';
+---
+<Button {...attrs} variant="secondary" type="button" aria-label={previous?'Página anterior':'Página siguiente'}>
+  {previous&&<svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m14 6-6 6 6 6" /></svg>}
+  <span>{previous?'Anterior':'Siguiente'}</span>
+  {!previous&&<svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m10 6 6 6-6 6" /></svg>}
+</Button>

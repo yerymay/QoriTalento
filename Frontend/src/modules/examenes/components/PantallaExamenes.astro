@@ -3,6 +3,7 @@ import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
 import Alert from '../../compartido/components/ui/Alert.astro';
 import Button from '../../compartido/components/ui/Button.astro';
 import Espacio from '../../auth/components/Espacio.astro';
+import ListadoPruebas from './ListadoPruebas.astro';
 import '../examenes.css';
 interface Props { role: 'RECRUITER' | 'CANDIDATE'; view?: 'list' | 'editor' | 'attempt' }
 const { role, view = 'list' } = Astro.props;
@@ -12,11 +13,13 @@ const description = view === 'editor' ? 'Convierte las habilidades del puesto en
 const descriptionI18n = view === 'editor' ? 'examenes.editor.desc' : view === 'attempt' ? 'examenes.intento.desc' : role === 'RECRUITER' ? 'examenes.lista.recDesc' : 'examenes.lista.candDesc';
 ---
 <Espacio view="exams" role={role} title={title} titleI18n={titleI18n} description={description} descriptionI18n={descriptionI18n}>
+  {role==='RECRUITER'&&view==='list'&&<Button slot="page-actions" as="a" data-ex-list-create variant="primary" href="/reclutador/examen" hidden><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14" /></svg>Crear prueba</Button>}
   <div data-exams data-ex-view={view} data-ex-role={role} class="space-y-5">
     <Alert as="div" data-ex-notice class="ui-alert" role="status" tabindex="-1" hidden></Alert>
     <div data-ex-loading role="status"><span class="sr-only" data-i18n="texto.Q2FyZ2FuZG8gZXZhbHVhY2lvbmVzPw">Cargando evaluaciones…</span><SkeletonVista variant={view==='editor'?'prueba-editor':view==='attempt'?'prueba':role==='RECRUITER'?'pruebas-propias':'pruebas'} /></div>
     <Button variant="secondary" data-ex-retry class="ui-button--secondary" type="button" hidden data-i18n="texto.Vm9sdmVyIGEgY2FyZ2Fy">Volver a cargar</Button>
     <div data-ex-content></div>
+    {role==='RECRUITER'&&view==='list'&&<ListadoPruebas />}
     <dialog data-ex-confirm aria-labelledby="ex-confirm-title" aria-describedby="ex-confirm-copy" class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/60 dark:bg-slate-900 dark:text-white">
       <h2 id="ex-confirm-title" data-ex-confirm-title class="text-xl font-semibold"></h2>
       <p id="ex-confirm-copy" data-ex-confirm-copy class="my-5 leading-relaxed"></p>

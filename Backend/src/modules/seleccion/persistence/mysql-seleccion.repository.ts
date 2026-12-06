@@ -14,14 +14,16 @@ export class MySqlSeleccionRepository implements SeleccionRepository {
   constructor(private pool:Pool){}
   private async transaction<T>(work:(c:PoolConnection)=>Promise<T>){const c=await this.pool.getConnection();try{await c.beginTransaction();const value=await work(c);await c.commit();return value;}catch(e){await c.rollback();throw e;}finally{c.release();}}
   async jobs(owner:string){const [rows]=await this.pool.execute<RowDataPacket[]>('SELECT CAST(id AS CHAR) id,title FROM jobs WHERE owner_user_id=? ORDER BY created_at DESC,id DESC',[owner]);return rows.map(r=>({id:String(r.id),title:String(r.title)}));}
-  list(owner:string,id:string,q:SelectionQuery){return this.transaction(async c=>{
+  list(owner:string,id:string,q:SelectionQuery){return this.records(owner,id,q,true);}
+  all(owner:string,id:string,q:SelectionQuery){return this.records(owner,id,q,false);}
+  private records(owner:string,id:string,q:SelectionQuery,paginate:boolean){return this.transaction(async c=>{
     const [jobs]=await c.execute<RowDataPacket[]>('SELECT id FROM jobs WHERE id=? AND owner_user_id=?',[id,owner]);if(!jobs.length)return null;
     // LOCATE trata %, _ y barras como texto literal.
     const where=' WHERE j.id=? AND j.owner_user_id=? AND (?=\'\' OR LOCATE(?,u.full_name)>0 OR LOCATE(?,u.email_normalized)>0)'+(q.status?' AND a.status=?':'');
     const args:string[]=[id,owner,q.search,q.search,q.search];if(q.status)args.push(q.status);
     const [count]=await c.execute<RowDataPacket[]>('SELECT COUNT(*) total FROM applications a JOIN jobs j ON j.id=a.job_id JOIN users u ON u.id=a.candidate_user_id'+where,args);
     const order={name:'u.full_name',status:'a.status',date:'a.submitted_at'}[q.sort],direction=q.direction==='asc'?'ASC':'DESC';
-    const [rows]=await c.execute<RowDataPacket[]>(select+where+` ORDER BY ${order} ${direction},a.id ${direction} LIMIT ${q.page_size} OFFSET ${(q.page-1)*q.page_size}`,args);
+    const [rows]=await c.execute<RowDataPacket[]>(select+where+` ORDER BY ${order} ${direction},a.id ${direction}`+(paginate?` LIMIT ${q.page_size} OFFSET ${(q.page-1)*q.page_size}`:''),args);
     return {items:rows.map(map),total:Number(count[0]!.total)};
   });}
   read(owner:string,id:string){return this.transaction(async c=>{

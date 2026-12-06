@@ -2,11 +2,13 @@ import { senalDeAccion } from '../compartido/preferencias-senal';
 import { cv, fields, type CvProfile, type Review, type Note } from './cv.service';
 import { ApiError } from '../compartido/services/api';
 import type { Session } from '../auth/auth.service';
+import { returnDestination, setBackLink } from '../compartido/navigation';
 
 export function initCv() {
   const root=document.querySelector<HTMLElement>('[data-cv]'); if(!root)return;
   const el=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
   const recruiter=root.dataset.recruiter==='true', id=new URLSearchParams(location.search).get('application')??'';
+  if(recruiter)setBackLink(el<HTMLAnchorElement>('[data-cv-back]'),returnDestination('/reclutador/ofertas'));
   const form=el<HTMLFormElement>('[data-cv-form]');
   let session:Session|undefined, current:Review|undefined, epoch=0, dirty=false, busy=false, loading=false;
   const say=(message:string,error=false)=>{const box=el('[data-cv-message]');box.textContent=message;box.dataset.tone=error?'error':'success';box.hidden=false;box.focus();senalDeAccion(error?'error':'exito');};

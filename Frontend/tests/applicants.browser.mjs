@@ -29,6 +29,8 @@ await page.route('**/api/v1/**',async route=>{
     const n=Number(query.page??1);return send(200,{items:filtered.slice((n-1)*20,n*20),total:filtered.length,page:n,page_size:20,job:{id:'34',title:'Desarrollador/a Frontend'},counts:empty?{total:0,confirmed:0,pending:0}:{total:1000,confirmed:900,pending:100}});
   }
   const match=path.match(/^recruiter\/applications\/(\d+)\/(cv-extraction|notes|cv\/10)$/);
+  const evaluation=path.match(/^recruiter\/applications\/(\d+)\/evaluation$/);
+  if(evaluation)return send(200,{application_id:evaluation[1],job_id:'34',job_title:'Desarrollador/a Frontend',candidate_name:'Valeria Paredes',confirmed:true,requirement_count:1,profile_max:100,evaluation:null,stale:false,profile_points:0,exam_points:null,total:null,pending:[],exam_count:0,grades:[]});
   if(match){const item=data.find(item=>item.id===match[1]);assert(item);
     if(match[2]==='cv-extraction'){
       if(holdDetail)await new Promise(resolve=>{releaseDetail=resolve;});if(failDetail)return error('No pudimos abrir el documento.');
@@ -46,8 +48,17 @@ try{
   await go();await ready();await expect(page.locator('[data-applicant-profile]')).toContainText('JavaScript');
   await expect(page.locator('[data-applicants-range]')).toHaveText('1–20 de 1,000');assert.equal(await page.locator('[data-applicants-list] > li').count(),20);
   for(const width of [1440,390])for(const theme of ['light','dark']){await page.setViewportSize({width,height:width===1440?1000:844});await go();await ready();if(width===1440)await expect(page.locator('[data-applicant-profile]')).toContainText('React');await shot('listado',width,theme);if(width===390){await page.getByRole('button',{name:'Ver perfil de Valeria Paredes',exact:true}).click();await expect(page.locator('[data-applicant-profile]')).toContainText('JavaScript');await shot('perfil',width,theme);await page.getByRole('button',{name:'Cerrar perfil y volver a la lista'}).click();await expect(page.locator('[data-applicants-list-panel]')).toBeVisible();}}
-  await page.setViewportSize({width:1440,height:1000});await go();await ready();await page.getByRole('button',{name:'Página siguiente'}).click();await expect(page.locator('[data-applicants-range]')).toHaveText('21–40 de 1,000');assert.equal(new URL(page.url()).searchParams.get('page'),'2');await page.reload();await ready();await expect(page.locator('[data-applicants-page]')).toHaveText('2 / 50');
-  await page.getByLabel('Buscar postulante').fill('Valeria Paredes');await expect.poll(()=>queries.at(-1)?.search).toBe('Valeria Paredes');await expect(page.locator('[data-applicants-page]')).not.toHaveText('2 / 50');
+  await page.setViewportSize({width:1440,height:1000});await go();await ready();await page.getByRole('button',{name:'Página siguiente'}).click();await expect(page.locator('[data-applicants-range]')).toHaveText('21–40 de 1,000');assert.equal(new URL(page.url()).searchParams.get('page'),'2');await page.reload();await ready();await expect(page.locator('[data-applicants-page]')).toHaveText('Página 2 de 50');
+  await page.goBack();await expect(page.locator('[data-applicants-page]')).toHaveText('Página 1 de 50');await page.goForward();await expect(page.locator('[data-applicants-page]')).toHaveText('Página 2 de 50');
+  await expect(page.locator('[data-applicant-evaluate]')).toHaveAttribute('href',/return_to=/);
+  const origin=new URL(page.url()).pathname+new URL(page.url()).search;
+  await page.locator('[data-applicant-evaluate]').click();await expect(page.locator('[data-evaluation-back]')).toHaveAttribute('href',origin);
+  await expect(page.locator('[data-navigation-parent]')).toHaveAttribute('href',origin);
+  await page.locator('[data-evaluation-back]').click();await ready();await expect(page.locator('[data-applicants-page]')).toHaveText('Página 2 de 50');
+  await page.locator('[data-applicant-full-review]').click();await expect(page.locator('[data-cv-back]')).toHaveAttribute('href',origin);await page.locator('[data-cv-back]').click();await ready();await expect(page.locator('[data-applicants-page]')).toHaveText('Página 2 de 50');
+  await page.goto(base+'/reclutador/evaluacion?application=1&return_to='+encodeURIComponent('https://example.test/'));await expect(page.locator('[data-evaluation-back]')).toHaveAttribute('href','/reclutador/postulantes?job=34');
+  await page.goto(base+origin);await ready();
+  await page.getByLabel('Buscar postulante').fill('Valeria Paredes');await expect.poll(()=>queries.at(-1)?.search).toBe('Valeria Paredes');await expect(page.locator('[data-applicants-page]')).not.toHaveText('Página 2 de 50');
   await page.getByLabel('Buscar postulante').fill('Sin coincidencias');await expect(page.locator('[data-applicants-empty]')).toBeVisible();await shot('sin-coincidencias',1440,'light');await page.getByRole('button',{name:'Limpiar filtros'}).click();await ready();
   await page.getByLabel('Perfil curricular',{exact:true}).selectOption('pending');await expect(page.locator('[data-applicants-range]')).toHaveText('1–20 de 100');await expect(page.locator('[data-applicant-unconfirmed]')).toBeVisible();await shot('por-confirmar',1440,'light');
   await page.getByLabel('Estado del proceso').selectOption('PENDING');await expect.poll(()=>queries.at(-1)?.status).toBe('PENDING');await page.getByLabel('Ordenar postulantes').selectOption('name:asc');await expect.poll(()=>queries.at(-1)?.sort).toBe('name');assert.equal(queries.at(-1).direction,'asc');

@@ -1,5 +1,7 @@
 .sk-view {display:grid;gap:var(--spacing-ui-section);min-width:0;pointer-events:none;user-select:none;}
 .sk-view :is(div,aside,td,th) {min-width:0;}
+.sk-evaluation-workspace{display:grid;align-items:start;gap:1.5rem;min-width:0;}
+@media(min-width:1280px){.sk-evaluation-workspace{grid-template-columns:minmax(0,1fr) 21rem;height:max(28rem,calc(100dvh - 31rem));}.sk-evaluation-workspace>div{max-height:100%;overflow:hidden;}}
 .sk-pad {padding:1.25rem;}
 .sk-flat {min-width:0;}
 .sk-person,.sk-chips {display:flex;align-items:center;gap:.75rem;}
@@ -14,6 +16,10 @@
 .sk-applicants-preview{display:none;}
 @media(min-width:1280px){.sk-applicants-layout{grid-template-columns:minmax(21rem,.85fr) minmax(0,1.25fr);}.sk-applicants-filters{grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));}.sk-applicants-filters>div:first-child{grid-column:auto;}.sk-applicants-preview{display:block;}}
 .sk-footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1.25rem;border-top:1px solid var(--ui-border);}
+@media(min-width:1280px){.sk-filters.sk-filters--four{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.sk-exam-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;}.sk-exam-filters>.sk-chips{grid-column:1/-1;}
+.sk-exam-table-heading,.sk-exam-row{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,24fr) minmax(0,12fr) minmax(0,12fr) minmax(0,18fr);gap:1rem;align-items:center;padding:1rem 1.25rem;border-top:1px solid var(--ui-border);}.sk-exam-table-heading{background:var(--color-canvas);}
+@media(max-width:767px){.sk-exam-filters{grid-template-columns:minmax(0,1fr);}.sk-exam-filters>.sk-chips{grid-row:2;}.sk-exam-filters>:nth-child(2){width:100%;}.sk-exam-table-heading{display:none;}.sk-exam-row{grid-template-columns:minmax(0,1fr) auto;}.sk-exam-row>:first-child,.sk-exam-row>:nth-child(2),.sk-exam-row>:last-child{grid-column:1/-1;}.sk-exam-row>:last-child{justify-self:end;}}
 .sk-fields,.sk-account-grid,.sk-three,.sk-filters,.sk-job-cards {display:grid;gap:1.5rem;}
 .sk-filters .sk-chips {grid-column:1/-1;}
 .sk-table-scroll {overflow:hidden;}

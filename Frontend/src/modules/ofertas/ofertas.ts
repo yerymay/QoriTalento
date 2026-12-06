@@ -5,6 +5,7 @@ import { initJobStatusFilter, initJobActions, initEditorDropdown } from './dropd
 import { ofertas, type Job, type JobInput } from './ofertas.service';
 import type { Session } from '../auth/auth.service';
 import { ApiError } from '../compartido/services/api';
+import { listLocation, withReturnTo, returnDestination, setBackLink } from '../compartido/navigation';
 
 const labels: Record<string, string> = { DRAFT: 'Borrador', PUBLISHED: 'Publicada', CLOSED: 'Cerrada' };
 const date = (value: string | null) => value ? new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium' }).format(new Date(value)) : 'Sin publicar';
@@ -32,6 +33,19 @@ export function initOfertas() {
   let session: Session | undefined, job: Job | undefined, page = 1, epoch = 0;
   let hasSaved=false;
   let busy = false, dirty = false, baseline = '', query = new URLSearchParams();
+  const listKeys = ['q','status','page'];
+  const syncList = (push = false) => { const params = new URLSearchParams(query); params.set('page',String(page)); listLocation(params,listKeys,push); };
+  const restoreList = () => {
+    const params = new URLSearchParams(location.search); query = new URLSearchParams();
+    if(params.get('q')) query.set('q',params.get('q')!.slice(0,160));
+    if(['DRAFT','PUBLISHED','CLOSED'].includes(params.get('status') ?? '')) query.set('status',params.get('status')!);
+    page = /^[1-9]\d{0,5}$/.test(params.get('page') ?? '') ? Number(params.get('page')) : 1;
+    if(search){(search.elements.namedItem('q') as HTMLInputElement).value=query.get('q') ?? '';(search.elements.namedItem('status') as HTMLInputElement).value=query.get('status') ?? '';}
+    searchChips.forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.statusChip===(query.get('status') ?? ''))));
+  };
+  if(view==='list'&&owned){restoreList();window.addEventListener('popstate',()=>{clearTimeout(searchTimer);restoreList();if(session)void load();});}
+  const back = document.querySelector<HTMLAnchorElement>('[data-offer-back]');
+  if(back) setBackLink(back,returnDestination('/reclutador/ofertas'));
   let id = new URLSearchParams(location.search).get('id') ?? '';
   const notice = (message: string, tone: 'error' | 'success' = 'error') => {
     feedback.classList.toggle('ui-alert',tone === 'error'); feedback.setAttribute('role',tone === 'error'?'alert':'status'); feedback.textContent = message; feedback.dataset.tone = tone; feedback.hidden = false; senalDeAccion(tone === 'success' ? 'exito' : 'error');
@@ -188,6 +202,8 @@ export function initOfertas() {
     }
   }
   const loadList = async (retrying = false) => {
+    if(owned)syncList();
+    if(owned)for(const create of document.querySelectorAll<HTMLAnchorElement>('[data-create-header],[data-empty-create]'))create.href=withReturnTo('/reclutador/nueva-oferta');
     const run = ++epoch, loading = el('[data-job-list-loading]'), list = el('[data-job-list]');
     loading.hidden = retrying; if(owned){resultPanel?.setAttribute('aria-busy','true');if(createHeader)createHeader.hidden=false;} clearActionMenus(); list.replaceChildren(); el('[data-job-empty]').hidden = true; listError && (listError.hidden = true);
     if (serviceError && !retrying) serviceError.hidden = true;
@@ -206,7 +222,7 @@ export function initOfertas() {
       if (!result.items.length && page > 1) { page = Math.max(1, Math.ceil(result.total / result.page_size)); await loadList(); return; }
       for (const item of result.items) {
         const fragment = el<HTMLTemplateElement>(owned ? '[data-job-row-template]' : '[data-job-card-template]').content.cloneNode(true) as DocumentFragment;
-        const href = owned ? `/reclutador/editar-oferta?id=${encodeURIComponent(item.id)}` : `/postulante/oferta?id=${encodeURIComponent(item.id)}`;
+        const href = owned ? withReturnTo(`/reclutador/postulantes?job=${encodeURIComponent(item.id)}`) : `/postulante/oferta?id=${encodeURIComponent(item.id)}`;
         text(fragment, '[data-job-link]', item.title); link(fragment, '[data-job-link]', href);
         text(fragment, '[data-job-date]', date(item.published_at));
         if (owned) {
@@ -217,7 +233,8 @@ export function initOfertas() {
           const row = fragment.querySelector<HTMLTableRowElement>('tr')!;
           const titleLink = fragment.querySelector<HTMLAnchorElement>('[data-job-link]')!;
           const quick = fragment.querySelector<HTMLAnchorElement>('[data-job-quick]');
-          if(quick){quick.href=href;quick.setAttribute('aria-label','Gestionar '+item.title);}
+          const editHref = withReturnTo(`/reclutador/editar-oferta?id=${encodeURIComponent(item.id)}`);
+          if(quick){quick.href=editHref;quick.setAttribute('aria-label','Gestionar '+item.title);}
           const partial = fragment.querySelector<HTMLElement>('[data-job-completeness]');
           if(partial){partial.hidden=item.status!=='DRAFT'||(!!item.description&&item.requirements.length>0);partial.textContent='Completa la descripción y los requisitos antes de publicar.';}
           row.addEventListener('click', event => {
@@ -231,9 +248,9 @@ export function initOfertas() {
           menu.id = 'job-actions-' + item.id;
           trigger.setAttribute('aria-controls', menu.id);
           trigger.setAttribute('aria-label', `Acciones para ${item.title}`);
-          link(menuFragment, '[data-job-edit]', href);
+          link(menuFragment, '[data-job-edit]', editHref);
           link(menuFragment, '[data-job-exams]', '/reclutador/examenes?job=' + encodeURIComponent(item.id));
-          link(menuFragment, '[data-job-applicants]', `/reclutador/postulantes?job=${encodeURIComponent(item.id)}`);
+          link(menuFragment, '[data-job-applicants]', href);
           menuFragment.querySelector('[data-job-edit]')!.setAttribute('aria-label', `Gestionar ${item.title}`);
           menuFragment.querySelector('[data-job-applicants]')!.setAttribute('aria-label', `Ver currículums de ${item.title}`);
           el('[data-action-menus]').append(menuFragment);
@@ -353,7 +370,7 @@ window.addEventListener('pagehide',()=>size.disconnect());
       if (run !== epoch || !session) return;
       job = saved; id = saved.id;hasSaved=true;fillEditor();wizard?.markSaved();feedback.hidden=true;
       if (creating) {
-        history.replaceState(null, '', `/reclutador/editar-oferta?id=${encodeURIComponent(id)}`);
+        history.replaceState(history.state, '', withReturnTo(`/reclutador/editar-oferta?id=${encodeURIComponent(id)}`,returnDestination('/reclutador/ofertas')));
         document.querySelector('h1')!.textContent = 'Gestionar oferta';
       }
       el('[data-dirty-message]').focus({preventScroll:true});
@@ -422,8 +439,8 @@ window.addEventListener('pagehide',()=>size.disconnect());
   };
   root.querySelector('[data-empty-reset]')?.addEventListener('click',resetSearch);
   root.querySelector('[data-reset-search]')?.addEventListener('click',resetSearch);
-  root.querySelector('[data-page-prev]')?.addEventListener('click', () => { if (!busy && page > 1) { page--; void load(); } });
-  root.querySelector('[data-page-next]')?.addEventListener('click', () => { if (busy) return; page++; void load(); });
+  root.querySelector('[data-page-prev]')?.addEventListener('click', () => { if (!busy && page > 1) { page--; if(owned)syncList(true); void load(); } });
+  root.querySelector('[data-page-next]')?.addEventListener('click', () => { if (busy) return; page++; if(owned)syncList(true); void load(); });
   listError?.querySelector('[data-job-list-retry]')?.addEventListener('click', () => void loadList());
   serviceRetry?.addEventListener('click', () => void loadList(true));
   el('[data-job-retry]').addEventListener('click', () => void load());

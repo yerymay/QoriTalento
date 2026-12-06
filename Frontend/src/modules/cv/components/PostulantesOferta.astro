@@ -1,5 +1,7 @@
 ---
 import Button from '../../compartido/components/ui/Button.astro';
+import BackLink from '../../compartido/components/ui/BackLink.astro';
+import PageButton from '../../compartido/components/ui/PageButton.astro';
 import Panel from '../../compartido/components/ui/Panel.astro';
 import Alert from '../../compartido/components/ui/Alert.astro';
 import Skeleton from '../../compartido/components/ui/Skeleton.astro';
@@ -8,8 +10,8 @@ import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
 import '../applicants.css';
 ---
 <Espacio view="home" role="RECRUITER" title="Currículums de la oferta" titleI18n="revisado.5e8d3c40f7b4d0d0" description="Consulta los perfiles confirmados y revisa cada documento original." descriptionI18n="cv.postulantes.descripcion">
-  <div slot="page-actions"><Button as="a" variant="secondary" href="/reclutador/ofertas"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 5-7 7 7 7M5 12h14" /></svg>Mis ofertas</Button></div>
   <div data-cv-applicants class="applicants-view">
+    <BackLink data-applicants-back href="/reclutador/ofertas" label="Volver a Mis ofertas" />
     <div data-applicants-context class="applicants-context" hidden>
       <div><h2 data-applicants-job></h2><p data-applicants-summary class="applicants-muted"></p></div>
       <a data-applicants-results class="q-link">Ver resultados<svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
@@ -30,7 +32,7 @@ import '../applicants.css';
         <div data-applicants-error class="p-5" hidden><Alert tone="error" title="No pudimos cargar los postulantes"><p data-applicants-error-copy></p><Button slot="action" variant="secondary" data-applicants-retry>Reintentar</Button></Alert></div>
         <div data-applicants-empty class="applicants-empty" hidden><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 3h8l4 4v14H4V3h4Zm7 0v5h5M8 12h8m-8 4h5" /></svg><h3 data-applicants-empty-title>No hay postulaciones todavía</h3><p data-applicants-empty-copy class="applicants-muted">Los currículums aparecerán aquí cuando recibas postulaciones.</p><Button variant="secondary" data-applicants-clear hidden>Limpiar filtros</Button><a data-applicants-empty-back href="/reclutador/ofertas" class="q-link">Volver a mis ofertas</a></div>
         <div data-applicants-scroll class="applicants-list-scroll" hidden tabindex="0" role="region" aria-label="Lista de postulantes"><ul data-applicants-list></ul></div>
-        <nav data-applicants-pagination class="applicants-pagination" aria-label="Paginación de postulantes" hidden><p data-applicants-range class="applicants-muted"></p><div><Button variant="icon" data-applicants-prev aria-label="Página anterior"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m14 6-6 6 6 6" /></svg></Button><span data-applicants-page class="applicants-page"></span><Button variant="icon" data-applicants-next aria-label="Página siguiente"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m10 6 6 6-6 6" /></svg></Button></div></nav>
+        <nav data-applicants-pagination class="applicants-pagination" aria-label="Paginación de postulantes" hidden><p data-applicants-range class="applicants-muted"></p><div><PageButton direction="previous" data-applicants-prev /><span data-applicants-page class="applicants-page"></span><PageButton direction="next" data-applicants-next /></div></nav>
       </Panel>
       <Panel as="section" id="applicant-detail" data-applicants-detail class="applicants-detail" aria-label="Revisión del currículum">
         <div data-applicants-placeholder class="applicants-empty applicants-placeholder"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3" /><path d="M6 20v-2a6 6 0 0 1 12 0v2M4 3H2v18h20V3h-2" /></svg><h3>Un perfil a la vez, con todo a mano</h3><p class="applicants-muted">Selecciona un postulante para contrastar su perfil con el documento original y registrar tus observaciones.</p></div>

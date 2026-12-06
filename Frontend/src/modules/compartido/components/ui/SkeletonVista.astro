@@ -11,9 +11,10 @@ const cv=variant==='cv-reclutador'||variant==='cv-postulante';
 const editor=variant==='oferta-nueva'||variant==='oferta-editar'||variant==='prueba-editor';
 ---
 <div data-skeleton-view={variant} aria-hidden="true" class="sk-view">
+  {!embedded && (variant==='resultados'||variant==='postulantes') && <Skeleton heights={['2.75rem']} class="w-48 max-w-full" announce={false} />}
   {table && <>
-    {!embedded && <div class:list={['sk-filters',{'sk-filters--three':variant==='resultados'}]}>
-      {Array.from({length:variant==='resultados'?3:1},()=> <Campo />)}
+    {!embedded && <div class:list={['sk-filters',{'sk-filters--four':variant==='resultados'}]}>
+      {Array.from({length:variant==='resultados'?4:1},()=> <Campo />)}
       {variant==='ofertas-propias' && <div class="sk-chips">{Array.from({length:4},()=> <Skeleton heights={['2.75rem']} class="w-24" announce={false} />)}</div>}
     </div>}
     <div class={panel}>
@@ -72,9 +73,14 @@ const editor=variant==='oferta-nueva'||variant==='oferta-editar'||variant==='pru
   </>}
   {variant==='perfil-curricular' && <div class="sk-fields">{Array.from({length:9},()=> <div class="space-y-3"><Skeleton heights={['1.25rem']} class="w-2/5" announce={false} /><Skeleton heights={['1.25rem','1.25rem']} class="w-4/5" announce={false} /></div>)}</div>}
   {variant==='evaluacion' && <>
-    <div class="ui-panel sk-pad space-y-5"><Skeleton heights={['1.75rem','1.25rem']} class="w-3/4" announce={false} /><Skeleton heights={['1.25rem','1.25rem']} announce={false} /><div class="sk-three">{Array.from({length:3},()=> <Skeleton heights={['1.25rem','1.75rem']} announce={false} />)}</div><Skeleton lines={3} announce={false} /></div>
-    <div class="space-y-4"><Skeleton heights={['1.75rem']} class="w-72 max-w-full" announce={false} /><Skeleton heights={['1.25rem']} class="w-3/4" announce={false} /></div>
-    <div class="space-y-6"><Skeleton heights={['1.75rem']} class="w-60" announce={false} />{Array.from({length:2},()=> <div class="sk-criterion space-y-5"><Skeleton heights={['1.5rem']} class="w-3/4" announce={false} /><div class="sk-review-grid"><div class="space-y-4"><Skeleton heights={['1.25rem']} class="w-44" announce={false} /><Skeleton lines={4} announce={false} /></div><div class="space-y-5"><div class="sk-fields"><Campo /><Campo /></div><Campo multiline /></div></div></div>)}</div>
+    <div class="sk-person"><Skeleton heights={['3rem']} class="sk-avatar w-12" announce={false} /><div class="min-w-0 flex-1 space-y-3"><Skeleton heights={['1.5rem']} class="w-56 max-w-full" announce={false} /><Skeleton heights={['1rem']} class="w-64 max-w-full" announce={false} /></div><Skeleton heights={['1.75rem']} class="w-32" announce={false} /></div>
+    <div class="sk-evaluation-workspace">
+      <div class="space-y-3"><div class="sk-footer !border-0 !p-0"><Skeleton heights={['1.25rem']} class="w-28" announce={false} /><div class="sk-chips">{Array.from({length:3},()=> <Skeleton heights={['2.75rem']} class="w-11" announce={false} />)}</div><Skeleton heights={['1rem']} class="w-20" announce={false} /><Skeleton heights={['2.75rem']} class="w-28" announce={false} /></div>
+        {Array.from({length:2},()=> <div class="ui-panel sk-pad space-y-6"><div class="sk-person"><Skeleton heights={['1.75rem']} class="w-7 shrink-0" announce={false} /><Skeleton heights={['1.5rem']} class="w-3/5" announce={false} /><Skeleton heights={['1.5rem']} class="w-20" announce={false} /></div><div class="sk-fields"><Campo /><Campo /></div><Skeleton heights={['3rem']} announce={false} /><Campo multiline /></div>)}
+      </div>
+      <div class="ui-panel sk-pad space-y-6"><Skeleton heights={['1.5rem']} class="w-4/5" announce={false} />{Array.from({length:3},()=> <div class="sk-footer !px-0"><Skeleton heights={['1rem','1rem']} class="w-24" announce={false} /><Skeleton heights={['1.25rem']} class="w-24" announce={false} /></div>)}<Skeleton lines={4} announce={false} /><Skeleton heights={['1.25rem']} class="w-4/5" announce={false} /><Skeleton lines={3} announce={false} /></div>
+    </div>
+    <div class="ui-panel sk-pad space-y-4"><div class="sk-footer !border-0 !p-0"><Skeleton heights={['1.25rem']} class="w-48" announce={false} /><Skeleton heights={['1rem']} class="w-72 max-w-full" announce={false} /></div><div class="sk-footer !border-0 !p-0"><Skeleton lines={2} class="w-3/5" announce={false} /><Skeleton heights={['2.75rem']} class="w-40" announce={false} /></div></div>
   </>}
   {variant==='postulaciones' && <>
     {!embedded && <div class="sk-fields"><Campo /><Campo /></div>}
@@ -85,8 +91,12 @@ const editor=variant==='oferta-nueva'||variant==='oferta-editar'||variant==='pru
     {variant==='historial' && <div class="sk-history-steps">{Array.from({length:4},()=> <div class="space-y-3"><Skeleton heights={['2rem']} class="sk-avatar w-8" announce={false} /><Skeleton heights={['1.25rem','1rem']} announce={false} /></div>)}</div>}
     {Array.from({length:3},()=> <div class="sk-criterion space-y-4"><Skeleton heights={['1.5rem']} class="w-3/5" announce={false} /><Skeleton lines={3} announce={false} /></div>)}
   </div>}
-  {(variant==='pruebas'||variant==='pruebas-propias') && <div class:list={[panel,'sk-pad']}>
-    <div class="sk-footer !border-0 !p-0 !pb-5"><Skeleton heights={['1.75rem','1rem']} class="w-2/5" announce={false} />{variant==='pruebas-propias' && <Skeleton heights={['3rem']} class="w-36" announce={false} />}</div>
+  {variant==='pruebas-propias' && <>
+    <div class="sk-exam-filters"><Skeleton heights={['3.125rem']} class="w-full" announce={false} /><Skeleton heights={['3.125rem']} class="w-48 max-w-full" announce={false} /><div class="sk-chips">{Array.from({length:3},()=> <Skeleton heights={['2.75rem']} class="w-28" announce={false} />)}</div></div>
+    <div class={panel}><div class="sk-footer !border-t-0"><Skeleton heights={['1.25rem']} class="w-40" announce={false} /><Skeleton heights={['1rem']} class="w-48" announce={false} /></div><div class="sk-exam-table-heading">{Array.from({length:5},()=> <Skeleton heights={['1rem']} class="w-20 max-w-full" announce={false} />)}</div>{Array.from({length:5},()=> <div class="sk-exam-row"><div class="space-y-3"><Skeleton heights={['1.25rem']} class="w-4/5" announce={false} /><Skeleton heights={['1rem']} class="w-1/2" announce={false} /></div><Skeleton heights={['1.25rem']} class="w-4/5" announce={false} /><Skeleton heights={['1.5rem']} class="w-20" announce={false} /><Skeleton heights={['1rem']} class="w-16" announce={false} /><Skeleton heights={['2.75rem']} class="w-28 max-w-full" announce={false} /></div>)}<div class="sk-footer"><Skeleton heights={['1rem']} class="w-32" announce={false} /><div class="sk-chips"><Skeleton heights={['2.75rem']} class="w-28" announce={false} /><Skeleton heights={['1rem']} class="w-24" announce={false} /><Skeleton heights={['2.75rem']} class="w-28" announce={false} /></div></div></div>
+  </>}
+  {variant==='pruebas' && <div class:list={[panel,'sk-pad']}>
+    <div class="sk-footer !border-0 !p-0 !pb-5"><Skeleton heights={['1.75rem','1rem']} class="w-2/5" announce={false} /></div>
     {Array.from({length:3},()=> <div class="sk-applicant-row"><div class="min-w-0 flex-1 space-y-4"><div class="sk-chips"><Skeleton heights={['1.75rem']} class="w-3/5" announce={false} /><Skeleton heights={['1.75rem']} class="w-24" announce={false} /></div><Skeleton heights={['1.25rem']} class="w-1/2" announce={false} /><Skeleton heights={['1rem']} class="w-2/5" announce={false} /></div><Skeleton heights={['2.75rem']} class="w-40" announce={false} /></div>)}
   </div>}
   {variant==='prueba' && <>

@@ -1,0 +1,17 @@
+---
+import Alert from '../../compartido/components/ui/Alert.astro';
+import Skeleton from '../../compartido/components/ui/Skeleton.astro';
+---
+<template data-evaluation-reference-template>
+  <aside data-evaluation-reference class="evaluation-reference ui-panel" aria-labelledby="evaluation-reference-title">
+    <header class="evaluation-reference-heading"><div><h2 id="evaluation-reference-title" tabindex="-1">Perfil y CV</h2><p class="evaluation-muted">Contrasta el requisito con el documento.</p></div><a href="#" data-reference-close class="ui-button--icon" aria-label="Cerrar consulta del CV"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 6 12 12M6 18 18 6" /></svg></a></header>
+    <nav class="evaluation-reference-tabs" role="tablist" aria-label="Documento y perfil"><a id="evaluation-reference-pdf-tab" href="#evaluation-reference-pdf" data-reference-tab="pdf" role="tab" aria-selected="true" aria-controls="evaluation-reference-pdf">PDF original</a><a id="evaluation-reference-profile-tab" href="#evaluation-reference-profile" data-reference-tab="profile" role="tab" aria-selected="false" aria-controls="evaluation-reference-profile" tabindex="-1">Perfil confirmado</a></nav>
+    <div data-reference-loading class="evaluation-reference-body" role="status"><span class="sr-only">Cargando perfil y documento…</span><div aria-hidden="true" class="space-y-6"><Skeleton heights={['1.25rem']} class="w-3/4" announce={false} /><Skeleton lines={5} announce={false} /><Skeleton lines={5} announce={false} /></div></div>
+    <div data-reference-error class="evaluation-reference-body" hidden><Alert tone="error" title="No pudimos consultar el CV"><p data-reference-error-copy></p><a slot="action" href="#" data-reference-retry class="q-link">Reintentar consulta</a></Alert></div>
+    <div data-reference-content hidden>
+      <div class="evaluation-reference-notice" data-reference-notice hidden><Alert tone="warning"><p data-reference-notice-copy></p></Alert></div>
+      <section id="evaluation-reference-pdf" data-reference-panel="pdf" role="tabpanel" aria-labelledby="evaluation-reference-pdf-tab"><div class="evaluation-reference-document"><p data-reference-filename class="evaluation-muted"></p><a data-reference-download class="q-link" target="_blank" rel="noopener">Abrir PDF</a></div><p data-reference-empty-pdf class="evaluation-muted p-5" hidden>No hay un PDF disponible para este perfil.</p><iframe data-reference-pdf title="CV asociado al perfil confirmado"></iframe></section>
+      <section id="evaluation-reference-profile" data-reference-panel="profile" class="evaluation-reference-body" role="tabpanel" aria-labelledby="evaluation-reference-profile-tab" hidden><div data-reference-profile class="evaluation-reference-profile"></div></section>
+    </div>
+  </aside>
+</template>

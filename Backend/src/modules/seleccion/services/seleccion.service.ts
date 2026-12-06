@@ -21,14 +21,15 @@ export class SeleccionService {
     if(Object.keys(input).some(k=>!['search','status','sort','direction','page'].includes(k)))return fail('Filtro no permitido.');
     const text=(key:string,fallback:string)=>{const v=input[key]??fallback;if(typeof v!=='string')return fail('Filtro no válido.');return v;};
     const search=text('search','').trim(),status=text('status',''),sort=text('sort','date'),direction=text('direction','desc'),pageText=text('page','1');
-    if(search.length>160||!/^\d{1,6}$/.test(pageText)||Number(pageText)<1||!['name','status','date'].includes(sort)||!['asc','desc'].includes(direction)||
+    if(search.length>160||!/^\d{1,6}$/.test(pageText)||Number(pageText)<1||!['name','status','date','total'].includes(sort)||!['asc','desc'].includes(direction)||
       (status&&!selectionStates.includes(status as SelectionState)))return fail('Revisa los filtros y la página.');
-    const query:SelectionQuery={search,status:status as SelectionState||null,sort:sort as SelectionQuery['sort'],direction:direction as SelectionQuery['direction'],page:Number(pageText),page_size:20};
-    const result=await this.repo.list(actor.id,id,query)??missing();
+    const query:SelectionQuery={search,status:status as SelectionState||null,sort:sort==='total'?'date':sort as SelectionQuery['sort'],direction:direction as SelectionQuery['direction'],page:Number(pageText),page_size:20};
+    const result=await (sort==='total'?this.repo.all(actor.id,id,query):this.repo.list(actor.id,id,query))??missing();
+    const contexts=sort==='total'?new Map((await this.evaluations.readJob(actor.id,id)??missing()).map(context=>[context.application_id,context])):null;
     const items=[];
     // Página acotada. Las lecturas M06 vuelven a verificar propietario y no llaman a Ollama.
     for(const record of result.items){
-      const context=await this.evaluations.read(actor.id,record.id);
+      const context=contexts?contexts.get(record.id):await this.evaluations.read(actor.id,record.id);
       const view=context?evaluationView(context):null;
       items.push({...record,allowed_actions:allowedActions(record),results:view?{
         grades:view.grades.map(g=>({title:g.title,percent:g.percent})),exam_count:view.exam_count,
@@ -36,7 +37,13 @@ export class SeleccionService {
         total:view.total,pending:view.pending,stale:view.stale,reviewed:!!view.evaluation?.criteria.some(c=>c.review&&c.review.rating!=='INSUFFICIENT_EVIDENCE'),
       }:null});
     }
-    return {...result,items,page:query.page,page_size:query.page_size,indicative:true,ranking_enabled:false};
+    if(sort==='total')items.sort((a,b)=>{
+      const left=a.results?.total??null,right=b.results?.total??null;
+      if(left===null&&right!==null)return 1;if(right===null&&left!==null)return -1;
+      if(left!==null&&right!==null&&left!==right)return direction==='desc'?right-left:left-right;
+      return BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0;
+    });
+    return {...result,items:sort==='total'?items.slice((query.page-1)*query.page_size,query.page*query.page_size):items,page:query.page,page_size:query.page_size,indicative:true,ranking_enabled:false};
   }
   async detail(actor:Actor,value:unknown){
     this.actor(actor);const id=examId(value),result=await this.repo.read(actor.id,id)??missing();

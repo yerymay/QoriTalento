@@ -1,6 +1,7 @@
 import { cv, type Applicant, type Review, type Note, type CvProfile } from './cv.service';
 import { ApiError } from '../compartido/services/api';
 import { showToast } from '../compartido/services/toast';
+import { listLocation, withReturnTo, returnDestination, setBackLink } from '../compartido/navigation';
 
 const states: Record<string,string> = {PENDING:'Pendiente de evaluación',IN_REVIEW:'En revisión',SHORTLISTED:'Preseleccionado',ADVANCES:'Avanza',NOT_ADVANCES:'No avanza'};
 const number = (value: number) => new Intl.NumberFormat('es-PE').format(value);
@@ -18,6 +19,9 @@ export function initApplicants() {
   const form = el<HTMLFormElement>('applicant-note-form'), note = form.elements.namedItem('body') as HTMLTextAreaElement, save = el<HTMLButtonElement>('applicant-note-save');
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-applicant-tab]')];
   const url = new URL(location.href), id = url.searchParams.get('job') ?? '';
+  const back = document.querySelector<HTMLAnchorElement>('[data-applicants-back]')!;
+  const parent = returnDestination('/reclutador/ofertas');
+  setBackLink(back,parent);setBackLink(el<HTMLAnchorElement>('applicants-empty-back'),parent);
   const drafts = new Map<string,string>();
   let page = /^[1-9]\d{0,5}$/.test(url.searchParams.get('page') ?? '') ? Number(url.searchParams.get('page')) : 1;
   let active = false, listEpoch = 0, detailEpoch = 0, notesEpoch = 0, sessionEpoch = 0, timer = 0, total = 0, selected = '', items: Applicant[] = [], review: Review | null = null, notesLoaded = false, savingId = '';
@@ -31,7 +35,7 @@ export function initApplicants() {
   const failure = (error: unknown) => error instanceof Error ? error.message : 'No se pudo completar la consulta. Intenta nuevamente.';
   const unauthorized = (error: unknown) => { if (error instanceof ApiError && [401,403].includes(error.status)) { document.dispatchEvent(new CustomEvent('qori:auth-error',{detail:error})); return true; } return false; };
   const query = () => { const [order,direction] = sort.value.split(':'); return new URLSearchParams({search:search.value.trim(),confirmation:confirmation.value,status:state.value,sort:order!,direction:direction!,page:String(page)}); };
-  const syncUrl = () => { const updated = new URL(location.href); for (const [key,value] of query()) { if (!value || (key === 'page' && value === '1')) updated.searchParams.delete(key); else updated.searchParams.set(key,value); } history.replaceState(null,'',updated); };
+  const syncUrl = (push = false) => listLocation(query(),['search','confirmation','status','sort','direction','page'],push);
   const setSelected = () => { for (const li of list.children) { const chosen = (li as HTMLElement).dataset.id === selected; (li as HTMLElement).dataset.selected = String(chosen); li.querySelector('button')?.setAttribute('aria-pressed',String(chosen)); } };
   function clearDetail() {
     detailEpoch++; notesEpoch++; selected = ''; review = null; notesLoaded = false; layout.classList.remove('has-selection');
@@ -73,8 +77,8 @@ export function initApplicants() {
     el('applicants-placeholder').hidden = true; el('applicants-detail-shell').hidden = false;
     el('applicant-name').textContent = item.name; el('applicant-avatar').textContent = initials(item.name); el('applicant-date').textContent = `Postuló el ${date(item.submitted_at)}`;
     el('applicant-confirmation').textContent = item.confirmed ? 'Perfil confirmado' : 'Por confirmar'; el('applicant-confirmation').dataset.tone = item.confirmed ? 'success' : 'warning';
-    el<HTMLAnchorElement>('applicant-evaluate').href = `/reclutador/evaluacion?application=${encodeURIComponent(item.id)}`;
-    el<HTMLAnchorElement>('applicant-full-review').href = `/reclutador/cv?application=${encodeURIComponent(item.id)}`;
+    el<HTMLAnchorElement>('applicant-evaluate').href = withReturnTo(`/reclutador/evaluacion?application=${encodeURIComponent(item.id)}`);
+    el<HTMLAnchorElement>('applicant-full-review').href = withReturnTo(`/reclutador/cv?application=${encodeURIComponent(item.id)}`);
     el<HTMLIFrameElement>('applicant-pdf').removeAttribute('src'); el('applicant-profile').replaceChildren(); el('applicant-notes').replaceChildren();
     el('applicant-notes-error').hidden = true; el('applicant-notes-loading').hidden = true; el('applicant-notes-empty').hidden = true;
     note.value = drafts.get(item.id) ?? ''; note.disabled = savingId === item.id; save.disabled = !!savingId;
@@ -97,7 +101,7 @@ export function initApplicants() {
     const avatar = node('span',initials(item.name),'applicants-avatar'); avatar.setAttribute('aria-hidden','true');
     const copy = node('span','','applicants-person-copy'), tags = node('span','','applicants-person-tags'), badge = node('span',item.confirmed ? 'Confirmado' : 'Por confirmar','ui-badge'); badge.dataset.tone = item.confirmed ? 'success' : 'warning';
     tags.append(badge,node('span',states[item.status ?? ''] ?? 'Estado no disponible')); copy.append(node('strong',item.name),node('span',item.email,'applicants-muted'),tags); button.append(avatar,copy); button.addEventListener('click',() => void openDetail(item));
-    const link = node('a','','ui-button--icon'); link.href = `/reclutador/cv?application=${encodeURIComponent(item.id)}`; link.setAttribute('aria-label',`Revisar CV de ${item.name}`); link.title = 'Abrir revisión completa'; link.append(externalIcon());
+    const link = node('a','','ui-button--icon'); link.href = withReturnTo(`/reclutador/cv?application=${encodeURIComponent(item.id)}`); link.setAttribute('aria-label',`Revisar CV de ${item.name}`); link.title = 'Abrir revisión completa'; link.append(externalIcon());
     li.append(button,link); return li;
   }
   async function load() {
@@ -111,7 +115,7 @@ export function initApplicants() {
       if (!result.items.length && total > 0 && page > 1) { page = Math.max(1,Math.ceil(total/result.page_size)); syncUrl(); void load(); return; }
       items = result.items; el('applicants-context').hidden = false; el('applicants-job').textContent = result.job.title;
       el('applicants-summary').textContent = `${number(result.counts.total)} ${result.counts.total === 1 ? 'postulación' : 'postulaciones'} · ${number(result.counts.confirmed)} perfiles confirmados · ${number(result.counts.pending)} por confirmar`;
-      el<HTMLAnchorElement>('applicants-results').href = `/reclutador/resultados?job=${encodeURIComponent(id)}`;
+      el<HTMLAnchorElement>('applicants-results').href = withReturnTo(`/reclutador/resultados?job=${encodeURIComponent(id)}`);
       el('applicants-count').textContent = number(total); el('applicants-count').hidden = false;
       list.replaceChildren(...items.map(row)); el('applicants-scroll').hidden = !items.length; el('applicants-pagination').hidden = !items.length;
       el('applicants-empty').hidden = !!items.length;
@@ -121,7 +125,7 @@ export function initApplicants() {
       el('applicants-clear').hidden = !filtered; el('applicants-empty-back').hidden = filtered;
       const pages = Math.max(1,Math.ceil(total/result.page_size));
       el('applicants-range').textContent = `${number((page-1)*result.page_size+1)}–${number(Math.min(page*result.page_size,total))} de ${number(total)}`;
-      el('applicants-page').textContent = `${page} / ${pages}`;
+      el('applicants-page').textContent = `Página ${page} de ${pages}`;
       previous.disabled = page <= 1; next.disabled = page >= pages;
       previous.title = page <= 1 ? 'Ya estás en la primera página' : 'Ir a la página anterior'; next.title = page >= pages ? 'Ya estás en la última página' : 'Ir a la página siguiente';
       status.textContent = items.length ? `${number(total)} postulantes. Página ${page} de ${pages}.` : el('applicants-empty-title').textContent;
@@ -136,8 +140,19 @@ export function initApplicants() {
   confirmation.addEventListener('change',filtersChanged); state.addEventListener('change',filtersChanged); sort.addEventListener('change',filtersChanged);
   el('applicants-filters').addEventListener('submit',event => { event.preventDefault(); filtersChanged(); });
   el('applicants-clear').addEventListener('click',() => { search.value = ''; confirmation.value = ''; state.value = ''; filtersChanged(); });
-  previous.addEventListener('click',() => { if (page > 1) { page--; syncUrl(); void load(); } });
-  next.addEventListener('click',() => { if (!next.disabled) { page++; syncUrl(); void load(); } });
+  previous.addEventListener('click',() => { if (page > 1) { page--; syncUrl(true); void load(); } });
+  next.addEventListener('click',() => { if (!next.disabled) { page++; syncUrl(true); void load(); } });
+  window.addEventListener('popstate',()=>{
+    window.clearTimeout(timer);const params=new URLSearchParams(location.search);
+    page=/^[1-9]\d{0,5}$/.test(params.get('page')??'')?Number(params.get('page')):1;
+    search.value=(params.get('search')??'').slice(0,160);
+    confirmation.value=['confirmed','pending'].includes(params.get('confirmation')??'')?params.get('confirmation')!:'';
+    state.value=states[params.get('status')??'']?params.get('status')!:'';
+    const order=`${params.get('sort')??'date'}:${params.get('direction')??'desc'}`;
+    sort.value=['date:desc','date:asc','name:asc'].includes(order)?order:'date:desc';
+    const count=Number(!!confirmation.value)+Number(!!state.value);el('applicants-filter-label').textContent=count?`Filtros (${count})`:'Filtros';
+    if(active)void load();
+  });
   el('applicants-retry').addEventListener('click',() => void load());
   el('applicant-detail-retry').addEventListener('click',() => { const item = items.find(item => item.id === selected); if (item) void openDetail(item,false); });
   el('applicant-close').addEventListener('click',() => { const old = selected; clearDetail(); for (const li of list.children) if ((li as HTMLElement).dataset.id === old) li.querySelector('button')?.focus({preventScroll:true}); });

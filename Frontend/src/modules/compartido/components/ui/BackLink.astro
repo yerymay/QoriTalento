@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'a'> & { href: string; label: string };
+const {href,label,class:className,...attrs}=Astro.props;
+---
+<a {...attrs} href={href} class:list={['ui-button ui-button--ghost w-fit max-w-full justify-self-start text-left',className]}><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 5-7 7 7 7M5 12h14" /></svg><span data-back-label>{label}</span></a>

@@ -310,6 +310,7 @@ components:
             - true
         ranking_enabled:
           type: boolean
+          description: Ranking automático por IA deshabilitado; no impide el orden manual por total revisado.
           enum:
             - false
     SelectionDetail:
@@ -3033,9 +3034,11 @@ paths:
       security:
         - CookieSession: []
       summary: Consultar resultados indicativos de postulantes
-      description: 20 registros por página. Orden por nombre, estado o fecha; no
-        habilita ranking, niveles de compatibilidad ni llama a Ollama. Los
-        resultados M06 se calculan con sus reglas vigentes.
+      description: 20 registros por página. Orden por nombre, estado, fecha o total
+        revisado de M06. sort=total ordena todas las coincidencias antes de paginar;
+        resultados pendientes/desactualizados al final en ambas direcciones y empates
+        por identificador ascendente. No modifica puntuaciones ni estados, no habilita
+        ranking automático por IA ni niveles de compatibilidad y no llama a Ollama.
       parameters:
         - name: jobId
           in: path
@@ -3063,6 +3066,7 @@ paths:
               - name
               - status
               - date
+              - total
             default: date
         - name: direction
           in: query

@@ -1,14 +1,17 @@
 ---
 import Alert from '../../compartido/components/ui/Alert.astro';
 import Button from '../../compartido/components/ui/Button.astro';
+import BackLink from '../../compartido/components/ui/BackLink.astro';
 import Espacio from '../../auth/components/Espacio.astro';
 import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
+import '../evaluacion.css';
+import ReferenciaCv from './ReferenciaCv.astro';
 ---
 <Espacio view="home" role="RECRUITER" title="Evaluación del postulante" titleI18n="evaluacion.titulo" description="Contrasta la evidencia del perfil y revisa cada requisito antes de guardar tu valoración." descriptionI18n="evaluacion.desc">
-  <div data-evaluation class="space-y-6">
-    <nav data-i18n-aria-label="evaluacion.navAria" aria-label="Expediente del postulante" class="flex flex-wrap gap-4">
-      <a data-evaluation-back href="/reclutador/ofertas" class="q-link inline-flex min-h-11 items-center" data-i18n="evaluacion.volverPostulantes">Volver a postulantes</a>
-      <a data-evaluation-cv href="/reclutador/ofertas" class="q-link inline-flex min-h-11 items-center" data-i18n="evaluacion.consultarPerfil">Consultar perfil y CV</a>
+  <div data-evaluation class="evaluation-view">
+    <nav data-i18n-aria-label="evaluacion.navAria" aria-label="Expediente del postulante" class="evaluation-navigation">
+      <BackLink data-evaluation-back href="/reclutador/ofertas" label="Volver a Mis ofertas" />
+      <a data-evaluation-cv href="/reclutador/ofertas" class="ui-button--secondary"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 3h8l4 4v14H4V3h4Zm7 0v5h5M8 12h8m-8 4h5" /></svg><span data-i18n="evaluacion.consultarPerfil">Consultar perfil y CV</span></a>
     </nav>
     <div data-evaluation-loading role="status">
       <span class="sr-only" data-i18n="evaluacion.cargando">Cargando perfil, requisitos y resultados…</span>
@@ -17,6 +20,7 @@ import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
     <Alert as="p" data-evaluation-message role="status" tabindex="-1" class="ui-alert" hidden></Alert>
     <Button variant="secondary" data-evaluation-retry type="button" class="ui-button--secondary" hidden data-i18n="texto.Vm9sdmVyIGEgY2FyZ2Fy">Volver a cargar</Button>
     <div data-evaluation-content class="space-y-6"></div>
+    <ReferenciaCv />
   </div>
 </Espacio>
 <script>import { initEvaluation } from '../evaluacion'; initEvaluation();</script>

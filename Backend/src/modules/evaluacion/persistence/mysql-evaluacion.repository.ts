@@ -2,6 +2,7 @@ import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
 import type { CvProfile } from '../../cv/repositories/cv.repository.js';
 import type { Attempt, Exam } from '../../examenes/repositories/examenes.repository.js';
 import type { Evaluation, EvaluationChange, EvaluationContext, EvaluacionRepository } from '../repositories/evaluacion.repository.js';
+import { jobEvaluationContexts } from './job-evaluation-contexts.js';
 const parsed = <T>(value: unknown): T => (typeof value === 'string' ? JSON.parse(value) : value) as T;
 const iso = (value: Date | string) => new Date(value).toISOString();
 
@@ -54,6 +55,7 @@ export class MySqlEvaluacionRepository implements EvaluacionRepository {
     finally { c.release(); }
   }
   read(owner: string, id: string) { return this.transaction(c => this.context(c, owner, id, false)); }
+  readJob(owner:string,job:string){return this.transaction(c=>jobEvaluationContexts(c,owner,job));}
   change(owner: string, id: string, decide: (context: EvaluationContext) => EvaluationChange) {
     return this.transaction(async c => {
       const context = await this.context(c, owner, id, true); if (!context) return null;

@@ -1,6 +1,7 @@
 import { selectionApi,labels,type Detail,type State,type ResultRow } from './seleccion.service';
 import { ApiError } from '../compartido/services/api';
 import { showToast } from '../compartido/services/toast';
+import { listLocation, withReturnTo, returnDestination, setBackLink } from '../compartido/navigation';
 const node=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className='')=>{const e=document.createElement(tag);e.textContent=text;e.className=className;return e;};
 const number=(n:number)=>new Intl.NumberFormat('es-PE',{maximumFractionDigits:2}).format(n);
 const date=(s:string)=>new Intl.DateTimeFormat('es-PE',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Lima'}).format(new Date(s));
@@ -12,6 +13,21 @@ export function initSelection(){
   const job=el<HTMLSelectElement>('job'),search=el<HTMLInputElement>('search'),state=root.querySelector<HTMLSelectElement>('select[data-state]')!;
   const dialog=el<HTMLDialogElement>('decision-dialog'),action=el<HTMLSelectElement>('decision-state'),reason=el<HTMLTextAreaElement>('decision-reason');
   let active=false,listRun=0,detailRun=0,page=1,total=0,sort='date',direction='desc',selected='',detail:Detail|null=null,saving=false,timer=0;
+  setBackLink(el<HTMLAnchorElement>('results-back'),returnDestination('/reclutador/ofertas'));
+  const listKeys=['job','search','status','sort','direction','page'];
+  const syncUrl=(push=false)=>listLocation(new URLSearchParams({job:job.value,search:search.value.trim(),status:state.value,sort,direction,page:String(page)}),listKeys,push);
+  const syncOrder=()=>{
+    el<HTMLSelectElement>('mobile-order').value=sort+':'+direction;
+    el('score-order-note').hidden=sort!=='total';
+    root.querySelectorAll<HTMLElement>('[data-sort]').forEach(button=>button.closest('th')!.setAttribute('aria-sort',button.dataset.sort===sort?(direction==='asc'?'ascending':'descending'):'none'));
+  };
+  const restore=()=>{
+    const params=new URLSearchParams(location.search);
+    if([...job.options].some(o=>o.value===params.get('job')))job.value=params.get('job')!;
+    search.value=(params.get('search')??'').slice(0,160);state.value=labels[params.get('status')??'']?params.get('status')!:'';
+    page=/^[1-9]\d{0,5}$/.test(params.get('page')??'')?Number(params.get('page')):1;
+    sort=['date','name','status','total'].includes(params.get('sort')??'')?params.get('sort')!:'date';direction=params.get('direction')==='asc'?'asc':'desc';syncOrder();
+  };
   const errorText=(e:unknown)=>e instanceof Error?e.message:'No se pudo completar la operación. Intenta de nuevo.';
   const unauthorized=(e:unknown)=>{if(e instanceof ApiError&&[401,403].includes(e.status)){document.dispatchEvent(new CustomEvent('qori:auth-error',{detail:e}));return true;}return false;};
   const close=()=>{detailRun++;selected='';detail=null;el('detail-content').replaceChildren();el('detail').hidden=true;el('selection-grid').classList.remove('has-detail');for(const r of el('results-rows').children)r.removeAttribute('aria-selected');};
@@ -27,7 +43,7 @@ export function initSelection(){
     if(v.exam_count&&!v.grades.length)metric('Examen','Pendiente',dl);
     metric('Total indicativo',v.total===null?'Pendiente':number(v.total)+' / 100',dl);results.append(dl);
     if(v.pending.length){const notice=node('div','','ui-alert text-sm');notice.dataset.tone='info';notice.append(node('strong','Revisión pendiente'));const ul=node('ul','','mt-2 list-disc space-y-1 pl-5');for(const p of v.pending)ul.append(node('li',p));notice.append(ul);results.append(notice);}
-    results.append(link('Revisar evaluación y evidencia','/reclutador/evaluacion?application='+encodeURIComponent(r.id)));container.append(results);
+    results.append(link('Revisar evaluación y evidencia',withReturnTo('/reclutador/evaluacion?application='+encodeURIComponent(r.id))));container.append(results);
     const profile=section('Perfil confirmado');
     if(!data.profile){profile.append(node('p','El postulante aún no ha confirmado su perfil.','selection-muted'));}
     else{
@@ -37,7 +53,7 @@ export function initSelection(){
         for(const text of data.profile[key].length?data.profile[key]:['No detectado'])ul.append(node('li',text,'selection-muted'));profile.append(ul);
       }
     }
-    profile.append(link('Consultar CV original y notas','/reclutador/cv?application='+encodeURIComponent(r.id)));container.append(profile);
+    profile.append(link('Consultar CV original y notas',withReturnTo('/reclutador/cv?application='+encodeURIComponent(r.id))));container.append(profile);
     const decision=section('Selección');
     if(r.decision){decision.append(badge(r.decision.state),node('p','Registrado por '+r.decision.actor_name+' · '+date(r.decision.at),'selection-muted'));if(r.decision.reason)decision.append(node('p',r.decision.reason,'whitespace-pre-wrap break-words'));}
     const button=node('button',data.allowed_actions.length?'Registrar decisión':'Decisión no disponible','ui-button--primary');button.type='button';button.dataset.openDecision='';button.disabled=!data.allowed_actions.length;button.addEventListener('click',openDecision);decision.append(button);
@@ -67,6 +83,8 @@ export function initSelection(){
     tr.addEventListener('click',e=>{if(!(e.target as HTMLElement).closest('button,a'))void openDetail(item.id);});return tr;
   }
   async function load(){
+    syncOrder();
+    if(job.value)syncUrl();
     const run=++listRun;el('list-error').hidden=true;el('results-loading').hidden=false;el('results-table').hidden=true;el('results-empty').hidden=true;el('results-footer').hidden=true;el('results-rows').replaceChildren();
     if(!job.value){el('results-loading').hidden=true;el('results-empty').hidden=false;el('empty-title').textContent='Selecciona una oferta';el('empty-copy').textContent='Elige una de tus ofertas para consultar sus postulantes.';el('clear-filters').hidden=true;el('empty-jobs').hidden=false;return;}
     try{
@@ -79,7 +97,8 @@ export function initSelection(){
       el('empty-copy').textContent=filtered?'Prueba otro nombre o amplía los estados de selección.':'Las postulaciones recibidas aparecerán aquí para su revisión.';
       el('clear-filters').hidden=!filtered;el('empty-jobs').hidden=filtered;
       el('results-footer').hidden=!result.items.length;el('result-count').textContent=`${(page-1)*result.page_size+1}–${Math.min(page*result.page_size,total)} de ${total} · Página ${page} de ${Math.max(1,Math.ceil(total/result.page_size))}`;
-      el('prev').hidden=page<=1;el('next').hidden=page*result.page_size>=total;
+      el<HTMLButtonElement>('prev').disabled=page<=1;el<HTMLButtonElement>('next').disabled=page*result.page_size>=total;
+      el('prev').title=page<=1?'Ya estás en la primera página':'Ir a la página anterior';el('next').title=page*result.page_size>=total?'Ya estás en la última página':'Ir a la página siguiente';
     }catch(e){if(!active||run!==listRun||unauthorized(e))return;el('list-error-copy').textContent=errorText(e);el('list-error').hidden=false;}
     finally{if(run===listRun)el('results-loading').hidden=true;}
   }
@@ -89,6 +108,7 @@ export function initSelection(){
       for(const item of result.items){const option=node('option',item.title);option.value=item.id;job.append(option);}
       if(!result.items.length){const option=node('option','No tienes ofertas todavía');option.value='';job.append(option);}
       if(requested&&result.items.some(j=>j.id===requested))job.value=requested;
+      restore();
       await load();
     }catch(e){if(!active||run!==listRun||unauthorized(e))return;el('results-loading').hidden=true;el('list-error-copy').textContent=errorText(e);el('list-error').hidden=false;job.replaceChildren(new Option('No se pudieron cargar las ofertas',''));}
   }
@@ -112,17 +132,18 @@ export function initSelection(){
   el('filters').addEventListener('submit',e=>e.preventDefault());
   const filter=()=>{page=1;close();void load();};
   search.addEventListener('input',()=>{window.clearTimeout(timer);listRun++;timer=window.setTimeout(filter,300);});
-  state.addEventListener('change',filter);job.addEventListener('change',()=>{const url=new URL(location.href);url.searchParams.set('job',job.value);history.replaceState(null,'',url);filter();});
+  state.addEventListener('change',filter);job.addEventListener('change',filter);
   el('clear-filters').addEventListener('click',()=>{search.value='';state.value='';filter();});
   for(const b of root.querySelectorAll<HTMLButtonElement>('[data-sort]'))b.addEventListener('click',()=>{
-    direction=sort===b.dataset.sort&&direction==='asc'?'desc':'asc';sort=b.dataset.sort!;for(const h of root.querySelectorAll('[aria-sort]'))h.setAttribute('aria-sort','none');b.closest('th')!.setAttribute('aria-sort',direction==='asc'?'ascending':'descending');filter();
+    direction=sort===b.dataset.sort?(direction==='asc'?'desc':'asc'):b.dataset.sort==='total'?'desc':'asc';sort=b.dataset.sort!;filter();
   });
   el<HTMLSelectElement>('mobile-order').addEventListener('change',()=>{const order=el<HTMLSelectElement>('mobile-order').value.split(':');sort=order[0]!;direction=order[1]!;filter();});
   el('list-retry').addEventListener('click',()=>{if(job.value)void load();else void loadJobs();});
   el('detail-retry').addEventListener('click',()=>{if(selected)void openDetail(selected);});
   el('detail-close').addEventListener('click',()=>{const id=selected;close();const button=root.querySelector<HTMLButtonElement>('tr[data-id="'+id+'"] button');(button??search).focus();});
-  el('prev').addEventListener('click',()=>{if(page>1){page--;close();void load();}});
-  el('next').addEventListener('click',()=>{page++;close();void load();});
+  el('prev').addEventListener('click',()=>{if(page>1){page--;syncUrl(true);close();void load();}});
+  el('next').addEventListener('click',()=>{if(el<HTMLButtonElement>('next').disabled)return;page++;syncUrl(true);close();void load();});
+  window.addEventListener('popstate',()=>{window.clearTimeout(timer);restore();close();if(active)void load();});
   document.addEventListener('qori:session',()=>{if(active)return;active=true;void loadJobs();});
   document.addEventListener('qori:session-cleared',()=>{active=false;listRun++;window.clearTimeout(timer);close();dialog.close();job.replaceChildren();el('results-rows').replaceChildren();el('decision-person').textContent='';reason.value='';for(const name of ['list-error-copy','detail-error-copy','save-error-copy','result-count'])el(name).textContent='';});
 }

@@ -1,16 +1,17 @@
-import { beforeEach,describe,expect,it } from 'vitest';
+import { beforeEach,describe,expect,it,vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { tokenHash } from '../src/modules/auth/services/password.js';
 import type { AuthRepository,User } from '../src/modules/auth/repositories/auth.repository.js';
 import type { SeleccionRepository,SelectionRecord,SelectionChange,SelectionQuery,SelectionEvent } from '../src/modules/seleccion/repositories/seleccion.repository.js';
-import { MemoryEvaluacion,withExam,FakeAssistant } from './evaluacion.fake.js';
-import { EvaluacionService } from '../src/modules/evaluacion/services/evaluacion.service.js';
+import { MemoryEvaluacion,withExam,FakeAssistant,fixture } from './evaluacion.fake.js';
+import { EvaluacionService,fingerprint,sources } from '../src/modules/evaluacion/services/evaluacion.service.js';
 export class MemorySeleccion implements SeleccionRepository {
   record:SelectionRecord={id:'1',job_id:'10',job_title:'Desarrollo web',name:'Valeria Quispe',email:'valeria@example.test',status:'PENDING',submitted_at:'2026-11-25T12:00:00Z',process_finished:false,decision:null};
   history:SelectionEvent[]=[];query:SelectionQuery|null=null;private queue:Promise<unknown>=Promise.resolve();
   async jobs(owner:string){return owner==='1'?[{id:'10',title:'Desarrollo web'}]:[];}
   async list(owner:string,job:string,q:SelectionQuery){this.query=q;return owner==='1'&&job==='10'?{items:[structuredClone(this.record)],total:1}:null;}
+  async all(owner:string,job:string,q:SelectionQuery){return this.list(owner,job,q);}
   async read(owner:string,id:string){return owner==='1'&&id==='1'?{record:structuredClone(this.record),history:structuredClone(this.history)}:null;}
   async change(owner:string,id:string,decide:(r:SelectionRecord)=>SelectionChange){
     const run=this.queue.then(async()=>{const data=await this.read(owner,id);if(!data)return null;const next=decide(data.record),previous=data.record.status;
@@ -53,12 +54,33 @@ describe('M07: resultados y decisión humana',()=>{
     evaluations.context.requirements[0]!.text='Otro requisito';
     const stale=await call('get','/api/v1/recruiter/jobs/10/results');expect(stale.body.items[0].results).toMatchObject({total:null,profile_points:null,stale:true});
   });
-  it('valida filtros, paginación e identificadores; no admite ranking',async()=>{
-    for(const query of ['page=0','page=1.1','sort=total','status=HIRED','search=a&search=b','direction=DROP','unknown=x'])
+  it('valida filtros, paginación e identificadores',async()=>{
+    for(const query of ['page=0','page=1.1','sort=ai_ranking','status=HIRED','search=a&search=b','direction=DROP','unknown=x'])
       expect((await call('get','/api/v1/recruiter/jobs/10/results?'+query)).status).toBe(400);
     expect((await call('get','/api/v1/recruiter/jobs/0/results')).status).toBe(400);
     const ok=await call('get','/api/v1/recruiter/jobs/10/results?search=%25_%27&sort=name&direction=asc&page=2');
     expect(ok.status).toBe(200);expect(repo.query).toMatchObject({search:"%_'",sort:'name',direction:'asc',page:2,page_size:20});
+  });
+  it('ordena por total en toda la oferta antes de paginar; conserva cero, empates y pendientes al final',async()=>{
+    const contexts=Array.from({length:35},(_,i)=>{
+      const context=fixture();context.application_id=String(i+1);const score=i===1?0:(i%7)*15;
+      if(i!==0)context.evaluation={revision:1,fingerprint:fingerprint(context),profile_version_id:context.confirmed!.id,sources:sources(context),profile_max:100,model:null,prompt_version:null,reviewed_by:'1',reviewed_at:'2026-11-25T12:00:00Z',criteria:context.requirements.map((r,index)=>({...r,weight:index===0?score:100-score,suggestion:null,review:{rating:index===0?'MEETS':'DOES_NOT_MEET',source_refs:['skills:0'],explanation:'Evidencia revisada.'}}))};
+      if(i===2)context.requirements[0]!.text='Fuentes cambiadas';return context;
+    });
+    const records=Array.from({length:36},(_,i)=>({...repo.record,id:String(i+1),name:'Persona '+(i+1),status:i%2?'IN_REVIEW':'PENDING'}));
+    const all=vi.spyOn(repo,'all').mockImplementation(async(owner,job,q)=>owner==='1'&&job==='10'?{items:records.filter(r=>(!q.status||r.status===q.status)&&r.name.includes(q.search)),total:records.filter(r=>(!q.status||r.status===q.status)&&r.name.includes(q.search)).length}:null);
+    const batch=vi.spyOn(evaluations,'readJob').mockResolvedValue(contexts),single=vi.spyOn(evaluations,'read');
+    const desc1=await call('get','/api/v1/recruiter/jobs/10/results?sort=total&direction=desc'),desc2=await call('get','/api/v1/recruiter/jobs/10/results?sort=total&direction=desc&page=2');
+    expect(desc1.status).toBe(200);expect(desc1.body.total).toBe(36);expect(desc1.body.items).toHaveLength(20);expect(desc2.body.items).toHaveLength(16);
+    const combined=[...desc1.body.items,...desc2.body.items];expect(new Set(combined.map(r=>r.id)).size).toBe(36);
+    const completed=combined.filter(r=>r.results?.total!==null&&r.results!==null);expect(completed.map(r=>r.results.total)).toEqual(completed.map(r=>r.results.total).sort((a,b)=>b-a));
+    expect(combined.slice(-3).map(r=>r.id)).toEqual(['1','3','36']);expect(completed.some(r=>r.id==='2'&&r.results.total===0)).toBe(true);
+    const tied=completed.filter(r=>r.results.total===90).map(r=>Number(r.id));expect(tied).toEqual([...tied].sort((a,b)=>a-b));
+    const asc=await call('get','/api/v1/recruiter/jobs/10/results?sort=total&direction=asc');expect(asc.body.items[0].results.total).toBe(0);
+    const ascLast=await call('get','/api/v1/recruiter/jobs/10/results?sort=total&direction=asc&page=2');expect(ascLast.body.items.slice(-3).map(r=>r.id)).toEqual(['1','3','36']);
+    const filtered=await call('get','/api/v1/recruiter/jobs/10/results?sort=total&status=IN_REVIEW&search=Persona%202');expect(filtered.body.items.every(r=>r.status==='IN_REVIEW'&&r.name.includes('Persona 2'))).toBe(true);
+    expect(batch).toHaveBeenCalled();expect(single).not.toHaveBeenCalled();expect(all).toHaveBeenCalled();expect(repo.history).toHaveLength(0);expect(evaluations.history).toHaveLength(0);expect(JSON.stringify(desc1.body)).not.toContain('source_refs');
+    expect((await call('get','/api/v1/recruiter/jobs/10/results?sort=total',undefined,2)).status).toBe(404);expect((await call('get','/api/v1/recruiter/jobs/10/results?sort=total',undefined,3)).status).toBe(403);
   });
   it('registra el flujo completo, motivo, autor y fecha sin reversión',async()=>{
     expect((await change('IN_REVIEW')).status).toBe(200);expect((await change('SHORTLISTED','IN_REVIEW')).status).toBe(200);

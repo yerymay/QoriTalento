@@ -7,7 +7,7 @@ const base=process.argv[2]??'http://127.0.0.1:3009',output=new URL('../../.impec
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000}});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
-let fail=false,failSave=false,expired=false,conflict=false,empty=false,delay=false,writes=0;
+let fail=false,failSave=false,expired=false,conflict=false,empty=false,delay=false,writes=0,paginate=false;
 const labels=['Valeria Quispe','Lucía Mendoza','Diego Flores','Camila Torres','Andrés Huamán'];
 const records=labels.map((name,i)=>({id:String(i+1),job_id:'10',job_title:'Diseñador/a de Producto',name,email:['valeria','lucia','diego','camila','andres'][i]+'@example.test',
  status:['IN_REVIEW','ADVANCES','SHORTLISTED','PENDING','NOT_ADVANCES'][i],submitted_at:'2026-11-25T12:00:00Z',process_finished:false,
@@ -27,8 +27,12 @@ await page.route('**/api/v1/**',async route=>{
   if(fail)return error(503,'No se pudo conectar. Intenta de nuevo.');if(delay)await new Promise(r=>setTimeout(r,500));
   const search=(u.searchParams.get('search')??'').toLowerCase(),state=u.searchParams.get('status');
   const items=empty?[]:records.filter(r=>(r.name.toLowerCase().includes(search)||r.email.includes(search))&&(!state||r.status===state)).map(r=>({...r,allowed_actions:actions(r)}));
-  return respond(200,{items,total:items.length,page:1,page_size:20});
+  if(u.searchParams.get('sort')==='total')items.sort((a,b)=>{const x=a.results.total,y=b.results.total;if(x===null)return y===null?Number(a.id)-Number(b.id):1;if(y===null)return -1;return (u.searchParams.get('direction')==='asc'?x-y:y-x)||Number(a.id)-Number(b.id);});
+  const pageNumber=paginate?Number(u.searchParams.get('page')??1):1,size=paginate?2:20;
+  return respond(200,{items:items.slice((pageNumber-1)*size,pageNumber*size),total:items.length,page:pageNumber,page_size:size});
  }
+ const evaluation=path.match(/^recruiter\/applications\/(\d+)\/evaluation$/);
+ if(evaluation)return respond(200,{application_id:evaluation[1],job_id:'10',job_title:'Diseñador/a de Producto',candidate_name:'Diego Flores',confirmed:true,requirement_count:1,evaluation:null,stale:false,profile_max:100,profile_points:0,exam_points:null,total:null,pending:[],exam_count:0,grades:[]});
  const m=path.match(/^recruiter\/applications\/(\d+)\/selection$/);
  if(m){const r=records.find(r=>r.id===m[1]);if(!r)return error(404,'No disponible.');
   if(method==='POST'){writes++;if(failSave)return error(503,'No se pudo guardar.');if(conflict)return error(409,'El estado cambió. Vuelve a revisar la ficha.');
@@ -56,8 +60,10 @@ let minContrast=Infinity;
 const shot=async name=>{await page.evaluate(()=>document.fonts.ready);await page.addStyleTag({content:'astro-dev-toolbar{display:none!important} *,*::before,*::after{animation:none!important;transition:none!important}'});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.evaluate(()=>scrollTo(0,0));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Desbordamiento '+name);await page.screenshot({path:fileURLToPath(new URL(name+'.png',output)),fullPage:true});};
 try{
  await go();await expect(page.locator('[data-results-rows] tr')).toHaveCount(5);
+ await page.locator('[data-mobile-order]').selectOption('total:desc');await expect(page.locator('[data-sort="total"]').locator('..')).toHaveAttribute('aria-sort','descending');await expect(page.locator('[data-results-rows] tr').first()).toHaveAttribute('data-id','1');await expect(page.locator('[data-results-rows] tr').last()).toHaveAttribute('data-id','4');await expect(page.locator('[data-score-order-note]')).toBeVisible();
  for(const width of [1440,390]){await page.setViewportSize({width,height:width===1440?1000:844});for(const theme of ['light','dark']){await page.evaluate(t=>{document.documentElement.classList.toggle('dark',t==='dark');localStorage.setItem('qori-theme',t);},theme);minContrast=Math.min(minContrast,await checkContrast());await shot('m07-'+width+'-'+theme);}}
  await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>document.documentElement.classList.remove('dark'));
+ await page.locator('[data-sort="total"]').click();await expect(page.locator('[data-mobile-order]')).toHaveValue('total:asc');await expect(page.locator('[data-results-rows] tr').first()).toHaveAttribute('data-id','5');await page.reload();await expect(page.locator('[data-mobile-order]')).toHaveValue('total:asc');await expect(page.locator('[data-results-rows] tr').first()).toHaveAttribute('data-id','5');await page.locator('[data-mobile-order]').selectOption('date:desc');
  await page.locator('select[data-state]').selectOption('IN_REVIEW');await expect(page.locator('[data-results-rows] tr')).toHaveCount(1);await page.getByRole('button',{name:'Ver ficha de Valeria Quispe'}).focus();await page.keyboard.press('Enter');await expect(page.locator('[data-detail-content]')).toContainText('Perfil confirmado');await shot('m07-detail-desktop');
  await page.locator('[data-open-decision]').click();await expect(page.locator('[data-decision-dialog]')).toBeVisible();await page.locator('[data-decision-state]').selectOption('ADVANCES');await page.locator('[data-decision-reason]').fill('Evidencia revisada.');
  await page.locator('[data-decision-cancel]').click();assert.equal(writes,0);
@@ -72,6 +78,12 @@ try{
  fail=true;await page.locator('select[data-state]').selectOption('');await expect(page.locator('[data-list-error]')).toBeVisible();fail=false;await page.locator('[data-list-retry]').click();await expect(page.locator('[data-results-rows] tr')).toHaveCount(5);
  empty=true;await go();await expect(page.locator('[data-empty-title]')).toHaveText('Aún no hay postulantes');empty=false;
  delay=true;await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('[data-results-loading]')).toBeVisible();await expect(page.locator('[data-results-loading]')).toBeHidden();delay=false;
+ paginate=true;await go();await expect(page.locator('[data-prev]')).toBeDisabled();await page.locator('[data-next]').click();await expect(page.locator('[data-result-count]')).toContainText('Página 2 de 3');
+ await page.goBack();await expect(page.locator('[data-result-count]')).toContainText('Página 1 de 3');await page.goForward();await expect(page.locator('[data-result-count]')).toContainText('Página 2 de 3');await page.reload();await expect(page.locator('[data-result-count]')).toContainText('Página 2 de 3');
+ await page.getByRole('button',{name:'Ver ficha de Diego Flores'}).click();const origin=new URL(page.url()).pathname+new URL(page.url()).search;
+ await page.getByRole('link',{name:'Revisar evaluación y evidencia'}).click();await expect(page.locator('[data-evaluation-back]')).toHaveAttribute('href',origin);await expect(page.locator('[data-evaluation-back]')).toContainText('Resultados y comparación');await page.locator('[data-evaluation-back]').click();await expect(page.locator('[data-result-count]')).toContainText('Página 2 de 3');
+ await page.locator('[data-search]').fill('Camila');await expect(page.locator('[data-results-rows] tr')).toHaveCount(1);await page.reload();await expect(page.locator('[data-search]')).toHaveValue('Camila');await expect(page.locator('[data-next]')).toBeDisabled();
+ paginate=false;await go();await expect(page.locator('[data-results-rows] tr')).toHaveCount(5);
  await page.getByRole('button',{name:'Ver ficha de Camila Torres'}).click();await expect(page.locator('[data-detail-content]')).toContainText('Por revisar');await expect(page.locator('[data-detail-content]')).not.toContainText('0 / 60');await page.locator('[data-open-decision]').click();expired=true;await page.locator('[data-decision-save]').click();await expect(page.locator('[data-private]')).toBeHidden();await expect(page.locator('[data-detail-content]')).toBeEmpty();await expect(page.locator('[data-results-rows]')).toBeEmpty();await expect(page.locator('[data-decision-dialog]')).toBeHidden();
  assert.deepEqual(errors,[]);const result={result:'ok',screenshots:6,minContrast,checks:'claro/oscuro, 1440/390, teclado, ficha, filtros, parcial, vacío, carga, error/reintento, cancelar, guardar, fallo sin pérdida, conflicto, foco después de guardar/conflicto/cierre, perfil sin revisar, contraste AA de resultados, decisión irreversible, expiración y limpieza'};
  await writeFile(new URL('m07-browser-result.json',output),JSON.stringify(result,null,2));console.log(JSON.stringify(result));

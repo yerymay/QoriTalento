@@ -11,6 +11,7 @@ export interface SelectionChange { state:SelectionState; reason:string|null }
 export interface SeleccionRepository {
   jobs(owner:string):Promise<{id:string;title:string}[]>;
   list(owner:string,jobId:string,query:SelectionQuery):Promise<{items:SelectionRecord[];total:number}|null>;
+  all(owner:string,jobId:string,query:SelectionQuery):Promise<{items:SelectionRecord[];total:number}|null>;
   read(owner:string,id:string):Promise<{record:SelectionRecord;history:SelectionEvent[]}|null>;
   change(owner:string,id:string,decide:(record:SelectionRecord)=>SelectionChange):Promise<SelectionRecord|null>;
 }

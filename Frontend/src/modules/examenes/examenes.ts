@@ -1,6 +1,7 @@
 import { exams, type Available } from './examenes.service';
 import { mountEditor } from './editor';
 import { mountAttempt } from './intento';
+import { mountOwnedExamList } from './listado-pruebas';
 import { escape as e, icon, failure } from './ui';
 import type { Session } from '../auth/auth.service';
 export function initExams() {
@@ -14,6 +15,12 @@ export function initExams() {
       let cleanup=()=>{};
       if(root!.dataset.exView==='editor')cleanup=await mountEditor(root!,alive);
       else if(root!.dataset.exView==='attempt')cleanup=await mountAttempt(root!,session!.user.id,alive);
+      else if(root!.dataset.exRole==='RECRUITER'){
+        const job=new URLSearchParams(location.search).get('job');
+        const data=await exams.owned(job??undefined);
+        if(!alive())return;
+        cleanup=mountOwnedExamList(root!,data.items);
+      }
       else {
         const owned=root!.dataset.exRole==='RECRUITER',job=new URLSearchParams(location.search).get('job');
         const data=owned?await exams.owned(job??undefined):await exams.available();

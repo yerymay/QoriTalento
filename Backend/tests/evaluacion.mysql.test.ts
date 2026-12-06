@@ -60,6 +60,8 @@ describe.skipIf(process.env.TEST_MYSQL!=='1')('M06 con MySQL y datos sintéticos
     const results=await Promise.allSettled([service.review(owner,app,body),service.review(owner,app,body)]);
     expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1);expect(results.filter(r=>r.status==='rejected')).toHaveLength(1);
     expect((await service.read(owner,app)).total).toBe(100);
+    expect(await repo.readJob(owner.id,job)).toEqual([await repo.read(owner.id,app)]);
+    expect(await repo.readJob(users[2]!,job)).toBeNull();
     const [history]=await pool.execute<RowDataPacket[]>('SELECT revision,actor_user_id FROM m06_evaluation_revisions WHERE application_id=? ORDER BY revision',[app]);
     expect(history.map(r=>r.revision)).toEqual([1,2]);expect(String(history[1]!.actor_user_id)).toBe(owner.id);
     await expect(repo.change(owner.id,app,()=>{throw new Error('Revertir');})).rejects.toThrow('Revertir');
@@ -69,6 +71,7 @@ describe.skipIf(process.env.TEST_MYSQL!=='1')('M06 con MySQL y datos sintéticos
     expect((await service.read(owner,app)).stale).toBe(false);
     await pool.execute('INSERT INTO application_profile_snapshots (application_id,profile_version_id) VALUES (?,?)',[app,next]);
     const stale=await service.read(owner,app);expect(stale.stale).toBe(true);expect(stale.total).toBeNull();
+    expect(await repo.readJob(owner.id,job)).toEqual([await repo.read(owner.id,app)]);
     expect(stale.evaluation!.profile_version_id).toBe(version);
     await expect(service.assist(owner,app,{revision:2})).rejects.toMatchObject({code:'EVALUATION_STALE'});
   },20000);

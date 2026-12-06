@@ -1,0 +1,24 @@
+---
+import Button from '../../compartido/components/ui/Button.astro';
+import PageButton from '../../compartido/components/ui/PageButton.astro';
+import EmptyState from '../../compartido/components/ui/EmptyState.astro';
+---
+<template data-owned-exams-template>
+  <div class="exam-list-view">
+    <div data-exam-job-context class="exam-list-context" hidden><p>Pruebas de <strong data-exam-job-title></strong></p><a href="/reclutador/examenes" class="q-link">Ver todas las pruebas</a></div>
+    <form data-exam-filters class="exam-list-filters" role="search" aria-label="Filtrar pruebas técnicas">
+      <div class="exam-list-search"><label class="sr-only" for="exam-list-search">Buscar pruebas</label><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="exam-list-search" data-exam-search class="q-input" type="search" maxlength="160" placeholder="Buscar por prueba u oferta" autocomplete="off" /></div>
+      <div class="exam-list-order"><label class="sr-only" for="exam-list-order">Ordenar pruebas</label><select id="exam-list-order" data-exam-order class="q-input"><option value="recent">Más recientes</option><option value="title">Nombre A–Z</option><option value="duration">Menor duración</option></select></div>
+      <div class="exam-list-status" role="group" aria-label="Filtrar por estado">{[['','Todas'],['PUBLISHED','Publicadas'],['DRAFT','Borradores']].map(([state,label])=><button type="button" data-exam-state={state} class="ui-button ui-button--secondary" aria-pressed={state===''?'true':'false'}><span>{label}</span><span data-exam-state-count class="exam-list-chip-count"></span></button>)}</div>
+    </form>
+    <section class="ui-panel exam-list-panel" aria-label="Pruebas técnicas de tus ofertas">
+      <div class="exam-list-heading"><h2>Tus evaluaciones <span data-exam-total class="exam-list-total"></span></h2><p class="exam-list-muted">Los borradores son privados.</p></div>
+      <div data-exam-table>
+        <table class="exam-list-table"><caption class="sr-only">Pruebas técnicas, oferta asociada, estado y duración</caption><thead><tr><th scope="col">Prueba</th><th scope="col">Oferta asociada</th><th scope="col">Estado</th><th scope="col" class="exam-list-duration">Duración</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody data-exam-rows></tbody></table>
+      </div>
+      <EmptyState data-ex-empty hidden title="Una prueba para descubrir habilidades" description="Prepara preguntas que ayuden a conocer las habilidades para tu vacante. Puedes empezar con un borrador."><Button as="a" data-exam-empty-create variant="primary" href="/reclutador/examen">Crear prueba</Button></EmptyState>
+      <EmptyState data-exam-no-matches hidden title="No encontramos pruebas con esos filtros" description="Prueba otro nombre, revisa la oferta asociada o amplía los estados."><Button data-exam-reset variant="secondary">Limpiar filtros</Button></EmptyState>
+      <footer data-exam-pagination class="exam-list-pagination"><p data-exam-range class="exam-list-muted" role="status"></p><nav aria-label="Paginación de pruebas"><PageButton direction="previous" data-exam-prev /><span data-exam-page class="exam-list-muted"></span><PageButton direction="next" data-exam-next /></nav></footer>
+    </section>
+  </div>
+</template>

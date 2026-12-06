@@ -66,7 +66,7 @@ try{
  await page.locator('[data-wizard-next]').click();await expect(page.locator('[data-offer-progress]')).toHaveAttribute('value','3');
  await expect(page.locator('[data-wizard-review]')).toContainText('Tiempo completo');
  fail=true;await page.locator('[data-save-job]').click();await expect(page.locator('[data-dirty-message]')).toHaveText('Guardando…');
- await expect(page.locator('[data-job-feedback]')).toContainText('Tus datos siguen');await expect(page.locator('#description')).toHaveValue('Diseña interfaces accesibles');
+ await expect(page.locator('[data-job-feedback]')).toContainText('lo que escribiste sigue');await expect(page.locator('#description')).toHaveValue('Diseña interfaces accesibles');
  fail=false;await page.locator('[data-save-job]').click();await expect(page.locator('[data-dirty-message]')).toHaveText('Guardado');
  await expect(page.locator('[data-offer-progress]')).toHaveAttribute('value','4');await expect(page.locator('[data-job-feedback]')).toBeHidden();await expect(page.locator('.ui-toast')).toHaveCount(0);
  await page.locator('[data-wizard-prev]').click();await page.locator('[data-wizard-prev]').click();

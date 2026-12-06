@@ -52,6 +52,9 @@ try{
  await page.keyboard.press('Escape');await expect(trigger).toBeFocused();
  await expect(page).toHaveURL(/reclutador\/ofertas$/);
  await page.locator('[data-page-next]').click();await expect(rows).toHaveCount(3);
+ await page.goBack();await expect(rows).toHaveCount(20);await expect(page.locator('[data-page-prev]')).toBeDisabled();
+ await page.goForward();await expect(rows).toHaveCount(3);await expect(page.locator('[data-page-next]')).toBeDisabled();
+ await page.reload();await expect(rows).toHaveCount(3);
  await page.getByRole('button',{name:'Borradores',exact:true}).click();await expect(rows).toHaveCount(1);await expect(rows.first()).toContainText('Analista');
  await expect(page.locator('[data-page-label]')).toHaveText('Página 1 de 1');
  await page.getByRole('button',{name:'Todas',exact:true}).click();await expect(rows).toHaveCount(20);
@@ -61,13 +64,18 @@ try{
  await input.fill('ninguna coincidencia');await expect(page.locator('[data-job-empty]')).toBeVisible();
  await expect(page.locator('[data-empty-create]')).toBeHidden();await expect(page.locator('[data-empty-reset]')).toBeVisible();
  await page.locator('[data-empty-reset]').click();await expect(rows).toHaveCount(20);
- // Clic en celda abre el editor; el menú no activa la fila.
- await rows.first().locator('[data-job-applicant-count]').click();await expect(page).toHaveURL(/editar-oferta\?id=1/);
+ // Título y fila abren currículums; la edición conserva su acceso explícito.
+ for(let i=0;i<3;i++){const destination=new URL(await rows.nth(i).locator('[data-job-link]').getAttribute('href'),base);assert.equal(destination.pathname,'/reclutador/postulantes');assert.equal(destination.searchParams.get('job'),String(i+1));assert.equal(destination.searchParams.get('return_to'),'/reclutador/ofertas');}
+ await expect(rows.first().locator('[data-job-quick]')).toHaveAttribute('href','/reclutador/editar-oferta?id=1&return_to=%2Freclutador%2Fofertas');
+ await expect(page.locator('#job-actions-1 [data-job-edit]')).toHaveAttribute('href','/reclutador/editar-oferta?id=1&return_to=%2Freclutador%2Fofertas');
+ await rows.first().locator('[data-job-applicant-count]').click();await expect(page).toHaveURL(/postulantes\?job=1/);
+ await page.goto(base+'/reclutador/ofertas');await expect(rows).toHaveCount(20);
+ await rows.first().locator('[data-job-link]').click();await expect(page).toHaveURL(/postulantes\?job=1/);
  await page.goto(base+'/reclutador/ofertas');await expect(rows).toHaveCount(20);
  empty=true;await page.reload();await expect(page.locator('[data-job-empty]')).toBeVisible();
  await expect(page.locator('[data-create-header]')).toBeHidden();await expect(page.locator('[data-empty-create]')).toBeVisible();await capture('vacio');
- fail=true;await page.reload();await expect(page.locator('[data-job-list-error]')).toBeVisible();await capture('error');
- fail=false;empty=false;await page.locator('[data-job-list-retry]').click();await expect(rows).toHaveCount(20);
+ fail=true;await page.reload();await expect(page.locator('[data-job-service-error]')).toBeVisible();await capture('error');
+ fail=false;empty=false;await page.locator('[data-job-service-error] [data-job-list-retry]').click();await expect(rows).toHaveCount(20);
  slow=true;await page.reload();await expect(page.locator('[data-job-list-loading]')).toBeVisible();await capture('carga');await expect(rows).toHaveCount(20);slow=false;
  expired=true;await page.reload();await expect(page.locator('[data-private]')).toBeHidden();await expect(page.locator('[data-signin]')).toBeVisible();
  assert.equal(mutations,0);assert.deepEqual(errors,[]);

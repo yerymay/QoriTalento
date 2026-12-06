@@ -24,6 +24,7 @@ export class MemoryEvaluacion implements EvaluacionRepository {
   grades = new Map<string, number>();
   private queue: Promise<unknown> = Promise.resolve();
   async read(owner:string,id:string) { return owner==='1'&&id==='1'?structuredClone(this.context):null; }
+  async readJob(owner:string,job:string){return owner==='1'&&job==='10'?[structuredClone(this.context)]:null;}
   async change(owner:string,id:string,decide:(c:EvaluationContext)=>EvaluationChange) {
     const run = this.queue.then(async()=>{
       const context = await this.read(owner,id); if(!context)return null;
