@@ -11,10 +11,12 @@ interface Props { role: 'RECRUITER' | 'CANDIDATE'; view?: 'list' | 'new' | 'edit
 const { role, view = 'list' } = Astro.props;
 const owned = role === 'RECRUITER';
 const title = view === 'new' ? 'Nueva oferta' : view === 'edit' ? 'Gestionar oferta' : view === 'detail' ? 'Una oportunidad para crecer' : owned ? 'Mis ofertas' : 'Encuentra tu próxima oportunidad';
+const titleI18n = view === 'new' ? 'ofertas.nueva.titulo' : view === 'edit' ? 'revisado.47e2e3bb25299db7' : view === 'detail' ? 'ofertas.detalle.titulo' : owned ? 'espacio.misOfertas' : 'espacio.encuentraOportunidad';
 const description = view === 'list' ? owned ? 'Gestiona cada oportunidad, desde el borrador hasta el cierre.' : 'Tu talento merece un lugar donde crecer.' : view === 'detail' ? 'Conoce el cargo y lo que busca el equipo.' : 'Define el perfil que necesita tu equipo.';
+const descriptionI18n = view === 'list' ? owned ? 'ofertas.lista.recDesc' : 'ofertas.lista.candDesc' : view === 'detail' ? 'ofertas.detalle.desc' : 'ofertas.editor.desc';
 ---
-<Espacio view="home" role={role} title={title} description={description} parentHref={owned && (view==='new'||view==='edit')?'/reclutador/ofertas':undefined} parentLabel={owned && (view==='new'||view==='edit')?'Mis ofertas':undefined}>
-  {owned && view === 'list' && <Button slot="page-actions" as="a" variant="primary" data-create-header hidden href="/reclutador/nueva-oferta">Crear oferta</Button>}
+<Espacio view="home" role={role} title={title} titleI18n={titleI18n} description={description} descriptionI18n={descriptionI18n} parentHref={owned && (view==='new'||view==='edit')?'/reclutador/ofertas':undefined} parentLabel={owned && (view==='new'||view==='edit')?'Mis ofertas':undefined} parentLabelI18n={owned && (view==='new'||view==='edit')?'espacio.misOfertas':undefined}>
+  {owned && view === 'list' && <Button slot="page-actions" as="a" variant="primary" data-create-header hidden href="/reclutador/nueva-oferta" data-i18n="ofertas.crear">Crear oferta</Button>}
   <div data-ofertas data-job-view={view} data-job-owned={String(owned)} class="q-ofertas space-y-5">
     <Alert as="div" data-job-feedback class="ui-alert" role="status" tabindex="-1" hidden></Alert>
     <div data-job-recovery class="flex flex-wrap gap-3" hidden><Button variant="secondary" data-job-retry type="button" class="ui-button--secondary" data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</Button><a href={owned ? '/reclutador/ofertas' : '/postulante/ofertas'} class="q-link"><span data-i18n="revisado.afbd45731e06272b">Volver al listado</span></a></div>

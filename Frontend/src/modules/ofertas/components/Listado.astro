@@ -12,21 +12,21 @@ const Content = owned ? Panel : 'div';
 import VozInline from '../../compartido/components/VozInline.astro';
 ---
 <div class="space-y-6">
-  <section class="space-y-5" aria-label={owned ? 'Tus ofertas de empleo' : 'Oportunidades abiertas'}>
+  <section class="space-y-5" data-i18n-aria-label={owned ? 'ofertas.lista.recAria' : 'ofertas.lista.candAria'} aria-label={owned ? 'Tus ofertas de empleo' : 'Oportunidades abiertas'}>
     {owned ? <form data-job-search data-job-list-control role="search" class="space-y-4" hidden>
-  <div class="relative max-w-xl"><label for="job-search" class="sr-only">Buscar ofertas</label>
+  <div class="relative max-w-xl"><label for="job-search" class="sr-only" data-i18n="texto.QnVzY2FyIG9mZXJ0YXM">Buscar ofertas</label>
     <svg class="ui-icon pointer-events-none absolute left-3 top-3.5 text-slate-600 dark:text-slate-300" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
-    <input id="job-search" name="q" type="search" maxlength="180" class="q-input bg-panel ps-11" placeholder="Buscar por cargo, ubicación o número" />
+    <input id="job-search" name="q" type="search" maxlength="180" class="q-input bg-panel ps-11" data-i18n-placeholder="ofertas.lista.buscarRecPh" placeholder="Buscar por cargo, ubicación o número" />
   </div>
   <div class="flex flex-wrap items-center gap-2"><input type="hidden" name="status" value="" />
-    <div role="group" aria-label="Filtrar ofertas por estado" class="flex flex-wrap gap-2">
-      {[['','Todas'],['PUBLISHED','Publicadas'],['DRAFT','Borradores'],['CLOSED','Cerradas']].map(([value,label])=><button type="button" data-status-chip={value} aria-pressed={value===''?'true':'false'} class="job-filter-chip">{label}</button>)}
+    <div role="group" data-i18n-aria-label="ofertas.lista.filtrarAria" aria-label="Filtrar ofertas por estado" class="flex flex-wrap gap-2">
+      {[['','Todas','ofertas.filtro.todas'],['PUBLISHED','Publicadas','ofertas.filtro.publicadas'],['DRAFT','Borradores','ofertas.filtro.borradores'],['CLOSED','Cerradas','ofertas.filtro.cerradas']].map(([value,label,key])=><button type="button" data-status-chip={value} aria-pressed={value===''?'true':'false'} class="job-filter-chip" data-i18n={key}>{label}</button>)}
     </div>
-    <Button variant="ghost" data-reset-search type="button" hidden>Limpiar filtros</Button>
+    <Button variant="ghost" data-reset-search type="button" hidden data-i18n="texto.TGltcGlhciBmaWx0cm9z">Limpiar filtros</Button>
   </div>
 </form> : <form data-job-search data-job-list-control role="search" class="flex flex-wrap items-center gap-3" hidden>
-      <div class="relative min-w-0 max-w-2xl flex-1 basis-64"><label for="job-search" class="sr-only">Buscar ofertas</label><svg class="ui-icon pointer-events-none absolute left-3 top-3.5 text-slate-600 dark:text-slate-300" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="job-search" name="q" type="search" maxlength="180" class="q-input !pr-14 !pl-11" placeholder="Busca por cargo o ubicación" /><Button variant="icon" data-search-mic type="button" aria-label="Buscar por voz" aria-controls="job-search" aria-pressed="false" class="absolute right-0.5 top-0.5"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></Button></div>
-      <Button variant="ghost" data-reset-search type="button" hidden>Limpiar filtros</Button>
+      <div class="relative min-w-0 max-w-2xl flex-1 basis-64"><label for="job-search" class="sr-only" data-i18n="texto.QnVzY2FyIG9mZXJ0YXM">Buscar ofertas</label><svg class="ui-icon pointer-events-none absolute left-3 top-3.5 text-slate-600 dark:text-slate-300" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="job-search" name="q" type="search" maxlength="180" class="q-input !pr-14 !pl-11" data-i18n-placeholder="ofertas.lista.buscarCandPh" placeholder="Busca por cargo o ubicación" /><Button variant="icon" data-search-mic type="button" data-i18n-aria-label="ofertas.lista.buscarVozAria" aria-label="Buscar por voz" aria-controls="job-search" aria-pressed="false" class="absolute right-0.5 top-0.5"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></Button></div>
+      <Button variant="ghost" data-reset-search type="button" hidden data-i18n="texto.TGltcGlhciBmaWx0cm9z">Limpiar filtros</Button>
     </form>}
 
     {!owned && <VozInline nombre="buscador" />}
@@ -41,21 +41,21 @@ import VozInline from '../../compartido/components/VozInline.astro';
     <EmptyState data-job-empty align={owned ? "center" : "start"} class="py-10" hidden>
         <span slot="icon" aria-hidden="true" class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"><svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2M4 12h16M10 12v2h4v-2"/><path d="M17 4v4M15 6h4"/></svg></span>
         <h2 slot="title" data-empty-title class="text-xl font-semibold"></h2><p slot="description" data-empty-text class="mt-2 max-w-prose text-slate-600 dark:text-slate-300"></p>
-        {owned && <><Button as="a" variant="primary" data-empty-create href="/reclutador/nueva-oferta">Crear oferta</Button><Button variant="secondary" data-empty-reset type="button" hidden>Limpiar filtros</Button></>}
+        {owned && <><Button as="a" variant="primary" data-empty-create href="/reclutador/nueva-oferta" data-i18n="ofertas.crear">Crear oferta</Button><Button variant="secondary" data-empty-reset type="button" hidden data-i18n="texto.TGltcGlhciBmaWx0cm9z">Limpiar filtros</Button></>}
     </EmptyState>
-    <Alert data-job-list-error tone="error" title={owned ? 'No se pudieron cargar tus ofertas' : 'No se pudieron cargar las ofertas'} class="mx-5" hidden><p data-job-list-error-text>Revisa tu conexión e intenta de nuevo.</p><Button slot="action" variant="secondary" data-job-list-retry type="button">Reintentar</Button></Alert>
+    <Alert data-job-list-error tone="error" title={owned ? 'No se pudieron cargar tus ofertas' : 'No se pudieron cargar las ofertas'} titleI18n={owned ? 'ofertas.lista.errorRec' : 'ofertas.lista.errorCand'} class="mx-5" hidden><p data-job-list-error-text data-i18n="ofertas.lista.errorDetalle">Revisa tu conexión e intenta de nuevo.</p><Button slot="action" variant="secondary" data-job-list-retry type="button" data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</Button></Alert>
     {owned ? <div data-job-list-control hidden>
-      <p class="px-5 text-sm text-slate-600 dark:text-slate-300 lg:hidden">Desliza horizontalmente para ver todas las columnas.</p>
-      <div class="relative overflow-x-auto" tabindex="0" role="region" aria-label="Tabla de ofertas; desplazamiento horizontal">
-        <table class="w-full min-w-[760px] text-left text-base text-slate-700 dark:text-slate-200"><caption class="sr-only">Mis ofertas de empleo</caption>
-          <thead class="bg-slate-100 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"><tr><th scope="col" class="px-4 py-3">Oferta</th><th scope="col" class="px-4 py-3">Estado</th><th scope="col" class="px-4 py-3 text-right">Postulantes</th><th scope="col" class="px-4 py-3">Publicación</th><th scope="col" class="px-4 py-3"><span class="sr-only">Opciones de la oferta</span></th></tr></thead>
+      <p class="px-5 text-sm text-slate-600 dark:text-slate-300 lg:hidden" data-i18n="tabla.desliza">Desliza horizontalmente para ver todas las columnas.</p>
+      <div class="relative overflow-x-auto" tabindex="0" role="region" data-i18n-aria-label="ofertas.lista.tablaAria" aria-label="Tabla de ofertas; desplazamiento horizontal">
+        <table class="w-full min-w-[760px] text-left text-base text-slate-700 dark:text-slate-200"><caption class="sr-only" data-i18n="ofertas.lista.recAria">Mis ofertas de empleo</caption>
+          <thead class="bg-slate-100 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"><tr><th scope="col" class="px-4 py-3" data-i18n="ofertas.col.oferta">Oferta</th><th scope="col" class="px-4 py-3" data-i18n="ofertas.col.estado">Estado</th><th scope="col" class="px-4 py-3 text-right" data-i18n="ofertas.col.postulantes">Postulantes</th><th scope="col" class="px-4 py-3" data-i18n="revisado.ab3b2a4b8c89e2d4">Publicación</th><th scope="col" class="px-4 py-3"><span class="sr-only" data-i18n="ofertas.col.opciones">Opciones de la oferta</span></th></tr></thead>
           <tbody data-job-list class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
         </table>
       </div>
     </div> : <ul data-job-list data-job-list-control class="grid gap-5 xl:grid-cols-2" hidden></ul>}
     <div data-action-menus></div>
     {owned && <p data-job-count role="status" class="px-5 text-sm text-slate-600 dark:text-slate-300"></p>}
-    <nav data-job-pagination data-job-list-control aria-label="Páginas de ofertas" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 pt-5 dark:border-slate-700" hidden>
+    <nav data-job-pagination data-job-list-control data-i18n-aria-label="ofertas.lista.paginacionAria" aria-label="Páginas de ofertas" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 pt-5 dark:border-slate-700" hidden>
       <Button variant="secondary" data-page-prev type="button" class="ui-button--secondary"><span data-i18n="revisado.e4ce7c09d51e3b88">Anterior</span></Button><span data-page-label class="tabular-nums"></span><Button variant="secondary" data-page-next type="button" class="ui-button--secondary" data-i18n="texto.U2lndWllbnRl">Siguiente</Button>
     </nav>
     </Content>
@@ -68,8 +68,8 @@ import VozInline from '../../compartido/components/VozInline.astro';
     <td class="px-4 py-4 text-right tabular-nums"><span data-job-applicant-count></span></td>
     <td class="whitespace-nowrap px-4 py-4 text-sm"><span data-job-date></span></td>
     <td class="px-4 py-4"><div class="flex items-center justify-end gap-2">
-      <Button as="a" variant="ghost" data-job-quick class="job-quick-action"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m15 4 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14z"/></svg><span class="sr-only">Gestionar oferta</span></Button>
-      <Button variant="icon" data-actions-trigger type="button" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></Button>
+      <Button as="a" variant="ghost" data-job-quick class="job-quick-action"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m15 4 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14z"/></svg><span class="sr-only" data-i18n="revisado.47e2e3bb25299db7">Gestionar oferta</span></Button>
+      <Button variant="icon" data-actions-trigger type="button" data-i18n-aria-label="ofertas.masOpciones" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></Button>
     </div></td>
   </tr>
 </template>

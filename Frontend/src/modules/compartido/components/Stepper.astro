@@ -1,8 +1,8 @@
 ---
-interface Props { labels: string[]; kind: 'oferta' | 'postulacion'; label: string }
-const { labels, kind, label } = Astro.props;
+interface Props { labels: string[]; labelKeys?: string[]; kind: 'oferta' | 'postulacion'; label: string; labelI18n?: string }
+const { labels, labelKeys, kind, label, labelI18n } = Astro.props;
 ---
-<nav aria-label={label} class="q-stepper">
+<nav aria-label={label} data-i18n-aria-label={labelI18n} class="q-stepper">
   <ol class="flex w-full items-start text-sm font-medium text-slate-600 dark:text-slate-300">
     {labels.map((text, index) => <li data-wizard-indicator={kind === 'oferta' ? index : undefined} data-step-indicator={kind === 'postulacion' ? index + 1 : undefined} data-state="pending" class="q-stepper-item relative min-w-0 flex-1 text-center">
       <div class="flex items-center justify-center">
@@ -12,7 +12,7 @@ const { labels, kind, label } = Astro.props;
         </span>
         {index < labels.length - 1 && <span aria-hidden="true" class="q-stepper-line absolute left-1/2 top-[17px] h-0.5 w-full bg-slate-300 dark:bg-slate-700"></span>}
       </div>
-      <span class="mx-auto mt-2 block max-w-36 px-1 text-center leading-snug">{text}</span>
+      <span class="mx-auto mt-2 block max-w-36 px-1 text-center leading-snug" data-i18n={labelKeys?.[index]}>{text}</span>
       <span data-step-state class="sr-only" data-i18n="texto.UGVuZGllbnRl">Pendiente</span>
     </li>)}
   </ol>

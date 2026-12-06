@@ -8,15 +8,15 @@ const Heading = embedded ? 'h2' : 'h1';
 <section class:list={['error404-card','error500-card', { 'error500-embedded': embedded }]} data-job-service-error={embedded || undefined} role={embedded ? 'alert' : undefined} aria-labelledby={embedded ? 'service-error-title-inline' : 'service-error-title'} hidden={embedded || undefined}>
   <div class="error500-card-top">
     <span class="error500-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17H6a4 4 0 0 1-.5-7.97A6.5 6.5 0 0 1 18 8a4.5 4.5 0 0 1 1 8.88"/><path d="M12 11v4m0 3h.01"/></svg></span>
-    <span class="error500-status">No disponible temporalmente</span>
+    <span class="error500-status" data-i18n="error500.estado">No disponible temporalmente</span>
   </div>
-  <Heading id={embedded ? 'service-error-title-inline' : 'service-error-title'}>No pudimos cargar las ofertas ahora mismo</Heading>
-  <p class="error404-description" data-job-service-error-text>Ocurrió un problema temporal al consultar el servicio. Tus filtros y tu sesión siguen disponibles.</p>
+  <Heading id={embedded ? 'service-error-title-inline' : 'service-error-title'} data-i18n="error500.titulo">No pudimos cargar las ofertas ahora mismo</Heading>
+  <p class="error404-description" data-job-service-error-text data-i18n="error500.descripcion">Ocurrió un problema temporal al consultar el servicio. Tus filtros y tu sesión siguen disponibles.</p>
   <div class="error404-actions">
-    {embedded ? <button class="error404-action error404-action-primary error500-retry" data-job-list-retry type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.35 6.65"/><path d="M20 4v7h-7"/></svg><span data-retry-label>Reintentar</span></button> : <a class="error404-action error404-action-primary error500-retry" href="/postulante/ofertas" data-service-page-retry><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.35 6.65"/><path d="M20 4v7h-7"/></svg><span data-retry-label>Reintentar</span></a>}
-    <a class="error404-action error404-action-secondary" href="/">Ir al inicio</a>
+    {embedded ? <button class="error404-action error404-action-primary error500-retry" data-job-list-retry type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.35 6.65"/><path d="M20 4v7h-7"/></svg><span data-retry-label data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</span></button> : <a class="error404-action error404-action-primary error500-retry" href="/postulante/ofertas" data-service-page-retry><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.35 6.65"/><path d="M20 4v7h-7"/></svg><span data-retry-label data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</span></a>}
+    <a class="error404-action error404-action-secondary" href="/" data-i18n="error500.irInicio">Ir al inicio</a>
   </div>
-  <div class="error500-footer"><span class="error500-dot" aria-hidden="true"></span><p>Tu sesión y filtros permanecen intactos · Reintento seguro disponible</p></div>
+  <div class="error500-footer"><span class="error500-dot" aria-hidden="true"></span><p data-i18n="error500.pie">Tu sesión y filtros permanecen intactos · Reintento seguro disponible</p></div>
 </section>
 {!embedded && <script>
   document.querySelector<HTMLAnchorElement>('[data-service-page-retry]')?.addEventListener('click', event => {

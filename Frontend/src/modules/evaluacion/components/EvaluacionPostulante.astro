@@ -3,19 +3,19 @@ import Alert from '../../compartido/components/ui/Alert.astro';
 import Button from '../../compartido/components/ui/Button.astro';
 import Espacio from '../../auth/components/Espacio.astro';
 ---
-<Espacio view="home" role="RECRUITER" title="Evaluación del postulante" description="Contrasta la evidencia del perfil y revisa cada requisito antes de guardar tu valoración.">
+<Espacio view="home" role="RECRUITER" title="Evaluación del postulante" titleI18n="evaluacion.titulo" description="Contrasta la evidencia del perfil y revisa cada requisito antes de guardar tu valoración." descriptionI18n="evaluacion.desc">
   <div data-evaluation class="space-y-6">
-    <nav aria-label="Expediente del postulante" class="flex flex-wrap gap-4">
-      <a data-evaluation-back href="/reclutador/ofertas" class="q-link inline-flex min-h-11 items-center">Volver a postulantes</a>
-      <a data-evaluation-cv href="/reclutador/ofertas" class="q-link inline-flex min-h-11 items-center">Consultar perfil y CV</a>
+    <nav data-i18n-aria-label="evaluacion.navAria" aria-label="Expediente del postulante" class="flex flex-wrap gap-4">
+      <a data-evaluation-back href="/reclutador/ofertas" class="q-link inline-flex min-h-11 items-center" data-i18n="evaluacion.volverPostulantes">Volver a postulantes</a>
+      <a data-evaluation-cv href="/reclutador/ofertas" class="q-link inline-flex min-h-11 items-center" data-i18n="evaluacion.consultarPerfil">Consultar perfil y CV</a>
     </nav>
     <div data-evaluation-loading role="status" class="space-y-4">
-      <p>Cargando perfil, requisitos y resultados…</p>
+      <p data-i18n="evaluacion.cargando">Cargando perfil, requisitos y resultados…</p>
       <div aria-hidden="true" class="h-28 animate-pulse rounded-xl bg-slate-200 motion-reduce:animate-none dark:bg-slate-700"></div>
       <div aria-hidden="true" class="h-48 animate-pulse rounded-xl bg-slate-200 motion-reduce:animate-none dark:bg-slate-700"></div>
     </div>
     <Alert as="p" data-evaluation-message role="status" tabindex="-1" class="ui-alert" hidden></Alert>
-    <Button variant="secondary" data-evaluation-retry type="button" class="ui-button--secondary" hidden>Volver a cargar</Button>
+    <Button variant="secondary" data-evaluation-retry type="button" class="ui-button--secondary" hidden data-i18n="texto.Vm9sdmVyIGEgY2FyZ2Fy">Volver a cargar</Button>
     <div data-evaluation-content class="space-y-6"></div>
   </div>
 </Espacio>

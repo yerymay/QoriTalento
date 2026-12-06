@@ -16,7 +16,7 @@ const { initialRole='RECRUITER' } = Astro.props;
       <h1 class="text-4xl font-bold leading-tight lg:text-5xl"><span data-i18n="revisado.f8c414efffd6e6ed">Grandes equipos.</span><br /><span data-i18n="revisado.535a2fd8b0c3542f">Nuevas posibilidades.</span></h1>
       <p class="text-lg leading-7 text-sky-200" data-i18n="texto.VW4gcHJvY2VzbyBkZSBzZWxlY2NpP24gbT9zIGNsYXJvIHBhcmEgcXVpZW5lcyBidXNjYW4gdGFsZW50byB5IHF1aWVuZXMgcXVpZXJlbiBjcmVjZXIu">Un proceso de selección más claro para quienes buscan talento y quienes quieren crecer.</p>
       <ul class="hidden space-y-4 lg:block">
-        {[['354be','Un proceso de selección claro, etapa por etapa'],['0661e','Resultados y comparación en un solo lugar'],['ea363','Evaluaciones y seguimiento sin sorpresas']].map(([icon,label])=><li class="flex items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10"><img src={`/images/auth/${icon}.svg`} alt="" /></span>{label}</li>)}
+        {[['354be','Un proceso de selección claro, etapa por etapa','auth.acceso.beneficio1'],['0661e','Resultados y comparación en un solo lugar','auth.acceso.beneficio2'],['ea363','Evaluaciones y seguimiento sin sorpresas','auth.acceso.beneficio3']].map(([icon,label,key])=><li class="flex items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10"><img src={`/images/auth/${icon}.svg`} alt="" /></span><span data-i18n={key}>{label}</span></li>)}
       </ul>
     </div>
     <p class="relative hidden text-sky-200 lg:block" data-i18n="texto.SGVjaG8gcGFyYSBjb25lY3RhciBwZXJzb25hcyB5IHBvc2liaWxpZGFkZXMu">Hecho para conectar personas y posibilidades.</p>
@@ -29,18 +29,18 @@ const { initialRole='RECRUITER' } = Astro.props;
         <fieldset class="space-y-2">
           <legend class="block text-sm font-medium text-slate-700 dark:text-slate-200" data-i18n="texto.SW5ncmVzYXIgY29tbw">Ingresar como</legend>
           <div data-i18n-aria-label="revisado.a9714aeaa674982e" class="grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="group" aria-label="Tipo de acceso">
-            <button data-role-choice data-role="RECRUITER" data-role-label="Reclutador" type="button" aria-pressed="true" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold text-sky-800 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:text-sky-200"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M3 12h18"/></svg>Reclutador</button>
-            <button data-role-choice data-role="CANDIDATE" data-role-label="Postulante" type="button" aria-pressed="false" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-slate-900 shadow-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-slate-900 dark:text-white"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Postulante</button>
+            <button data-role-choice data-role="RECRUITER" data-role-label="Reclutador" type="button" aria-pressed="true" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold text-sky-800 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:text-sky-200"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M3 12h18"/></svg><span data-i18n="texto.UmVjbHV0YWRvcg">Reclutador</span></button>
+            <button data-role-choice data-role="CANDIDATE" data-role-label="Postulante" type="button" aria-pressed="false" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-slate-900 shadow-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-slate-900 dark:text-white"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span data-i18n="texto.UG9zdHVsYW50ZQ">Postulante</span></button>
           </div>
-          <p data-role-hint class="text-sm text-slate-600 dark:text-slate-300">Accede a tus ofertas y procesos de selección.</p>
+          <p data-role-hint class="text-sm text-slate-600 dark:text-slate-300" data-i18n="texto.QWNjZWRlIGEgdHVzIG9mZXJ0YXMgeSBwcm9jZXNvcyBkZSBzZWxlY2NpP24u">Accede a tus ofertas y procesos de selección.</p>
         </fieldset>
         <AuthFeedback />
-        <CampoLogin id="email" label="Correo electrónico" type="email" autocomplete="username" max={254} />
-        <CampoLogin id="password" label="Contraseña" type="password" autocomplete="current-password" max={128} />
+        <CampoLogin id="email" label="Correo electrónico" labelI18n="revisado.ec64dc30a483cdcf" type="email" autocomplete="username" max={254} />
+        <CampoLogin id="password" label="Contraseña" labelI18n="revisado.a389a638dec32538" type="password" autocomplete="current-password" max={128} />
 
         <AuthSubmit />
       </form>
-      <p class="flex flex-wrap items-center justify-center gap-2 text-slate-600 dark:text-slate-300">¿Aún no tienes cuenta? <a data-register-link href={`/registro?role=${initialRole}`} class="q-link" data-i18n="texto.Q3JlYXIgdW5hIGN1ZW50YQ">Crear una cuenta</a></p>
+      <p class="flex flex-wrap items-center justify-center gap-2 text-slate-600 dark:text-slate-300"><span data-i18n="auth.acceso.sinCuenta">¿Aún no tienes cuenta?</span> <a data-register-link href={`/registro?role=${initialRole}`} class="q-link" data-i18n="texto.Q3JlYXIgdW5hIGN1ZW50YQ">Crear una cuenta</a></p>
       <noscript>Activa JavaScript para iniciar sesión.</noscript>
     </div>
   </section>

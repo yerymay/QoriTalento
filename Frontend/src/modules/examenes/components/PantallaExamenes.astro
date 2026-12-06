@@ -8,9 +8,11 @@ import '../examenes.css';
 interface Props { role: 'RECRUITER' | 'CANDIDATE'; view?: 'list' | 'editor' | 'attempt' }
 const { role, view = 'list' } = Astro.props;
 const title = view === 'editor' ? 'Diseña tu prueba técnica' : view === 'attempt' ? 'Tu evaluación técnica' : 'Pruebas técnicas';
+const titleI18n = view === 'editor' ? 'examenes.editor.titulo' : view === 'attempt' ? 'examenes.intento.titulo' : 'texto.UHJ1ZWJhcyB0P2NuaWNhcw';
 const description = view === 'editor' ? 'Convierte las habilidades del puesto en preguntas claras y relevantes.' : view === 'attempt' ? 'Un espacio para concentrarte y mostrar lo que sabes.' : role === 'RECRUITER' ? 'Prepara evaluaciones para cada vacante y publícalas cuando estén listas.' : 'Revisa y realiza las evaluaciones de tus postulaciones.';
+const descriptionI18n = view === 'editor' ? 'examenes.editor.desc' : view === 'attempt' ? 'examenes.intento.desc' : role === 'RECRUITER' ? 'examenes.lista.recDesc' : 'examenes.lista.candDesc';
 ---
-<Espacio view="exams" role={role} title={title} description={description}>
+<Espacio view="exams" role={role} title={title} titleI18n={titleI18n} description={description} descriptionI18n={descriptionI18n}>
   <div data-exams data-ex-view={view} data-ex-role={role} class="space-y-5">
     <Alert as="div" data-ex-notice class="ui-alert" role="status" tabindex="-1" hidden></Alert>
     <Panel as="div" data-ex-loading role="status" class="ui-panel space-y-5 p-6"><p data-i18n="texto.Q2FyZ2FuZG8gZXZhbHVhY2lvbmVzPw">Cargando evaluaciones…</p><Skeleton heights={["2.25rem","7rem"]} announce={false} /></Panel>

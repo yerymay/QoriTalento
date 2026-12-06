@@ -1,10 +1,10 @@
 ---
 import { REVIEWS } from '../landing.reviews';
 ---
-<section data-reviews role="region" aria-roledescription="carrusel" aria-label="Opiniones" class="bg-canvas px-5 pb-16 pt-8 sm:px-8 sm:pb-20">
+<section data-reviews role="region" aria-roledescription="carrusel" data-i18n-aria-label="landing.opiniones" aria-label="Opiniones" class="bg-canvas px-5 pb-16 pt-8 sm:px-8 sm:pb-20">
   <div class="mx-auto max-w-6xl">
-    <h2 data-review-text="title" class="text-center text-2xl font-bold text-slate-900 dark:text-white">Lo que dicen quienes la prueban</h2>
-    <div data-track tabindex="0" aria-live="off" class="review-track mt-8" aria-label="Opiniones">
+    <h2 data-review-text="title" data-i18n="landing.testimonios.titulo" class="text-center text-2xl font-bold text-slate-900 dark:text-white">Lo que dicen quienes la prueban</h2>
+    <div data-track tabindex="0" aria-live="off" class="review-track mt-8" data-i18n-aria-label="landing.opiniones" aria-label="Opiniones">
       {REVIEWS.map((review,i) => <article data-review role="group" aria-label={`${i+1} de ${REVIEWS.length}`} class="review-card ui-panel flex flex-col p-6 sm:p-7">
         {review.estrellas !== undefined && <div class="flex gap-1 text-sky-700 dark:text-sky-300" role="img" aria-label={`${review.estrellas} de 5 estrellas`} data-stars={review.estrellas}>
           {Array.from({length:review.estrellas},()=> <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 8.8l6.5-.9L12 2Z"/></svg>)}
