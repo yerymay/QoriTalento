@@ -1,5 +1,12 @@
--- QORI TALENTO | Esquema Consolidado (Partes 1 a 7 unificadas)
--- Compatible con MySQL 8.0+ / MariaDB 10.6+
+-- QORI TALENTO | 1 de 2: ESTRUCTURA COMPLETA (27 tablas, M01-M08)
+-- Compatible con MySQL 8.0+ / MariaDB 10.6+.
+-- Ejecutar este archivo completo PRIMERO, sobre una base nueva.
+-- Después ejecutar 02_seed_1000.sql para cargar los datos de demostración.
+-- Consolida el esquema inicial y todas las ampliaciones implementadas; basta este archivo para instalar.
+-- No contiene datos, DROP ni cambios de políticas de negocio.
+-- CREATE TABLE IF NOT EXISTS no actualiza una tabla existente: no sustituye las migraciones.
+SET NAMES utf8mb4;
+SET time_zone = '+00:00';
 CREATE DATABASE IF NOT EXISTS qori_talento
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE qori_talento;
@@ -344,3 +351,8 @@ CREATE TABLE IF NOT EXISTS audit_events (
   KEY ix_audit_actor (actor_user_id, occurred_at_utc),
   CONSTRAINT fk_audit_actor FOREIGN KEY (actor_user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
+
+-- Debe devolver 27 en una instalación nueva.
+SELECT COUNT(*) AS tablas_creadas
+FROM information_schema.tables
+WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE';

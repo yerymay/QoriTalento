@@ -39,7 +39,10 @@ QoriTalento_MVP/
 │   │   ├── pages/
 │   │   └── styles/
 │   └── package.json
-├── database/01_schema.sql    # esquema inicial (24 tablas)
+├── database/                 # esquema completo y cargas de demostración
+│   ├── 01_schema_unified.sql # estructura completa (27 tablas)
+│   ├── 02_seed_1000.sql      # 1000 registros ficticios entre tablas
+│   └── 03_seed_resultados_1000_postulantes.sql # carga adicional para resultados
 ├── contratos/                # OpenAPI planeado
 ├── docs-mvp/                 # requerimientos, reglas, arquitectura y progreso
 └── AGENTS.md                 # guía para agentes de IA
@@ -47,18 +50,42 @@ QoriTalento_MVP/
 
 ## 1. Preparar la base de datos
 
-El script `database/01_schema.sql` crea la base `qori_talento`, sus 24 tablas y sus índices/relaciones. Es **no destructivo**: usa `CREATE TABLE IF NOT EXISTS` y no elimina datos.
+Para una instalación nueva se usan dos scripts, en este orden: `database/01_schema_unified.sql` crea `qori_talento` con sus **27 tablas**, índices y relaciones; `database/02_seed_1000.sql` añade **1000 registros ficticios** para demostración.
+
+El esquema usa `CREATE TABLE IF NOT EXISTS` y conserva los datos existentes, pero **no actualiza tablas antiguas**. Las migraciones históricas se retiraron de la carpeta para evitar confundirlas con la instalación completa; permanecen en el historial de Git. Una base de una versión anterior necesita una migración específica y revisión de su estructura antes de usar el backend actualizado.
 
 ### 1.1 Aplicar el esquema
 
 Desde la raíz del proyecto:
 
 ```bash
-mysql -u root -p < database/01_schema.sql
+mysql -u root -p < database/01_schema_unified.sql
 ```
 
-> **PowerShell:** `cmd /c "mysql -u root -p < database\01_schema.sql"`.
-> Si tu cliente no acepta la redirección, entra con `mysql -u root -p` y ejecuta `SOURCE C:/ruta/a/QoriTalento_MVP/database/01_schema.sql;`.
+> **PowerShell:** `cmd /c "mysql -u root -p < database\01_schema_unified.sql"`.
+> Si tu cliente no acepta la redirección, entra con `mysql -u root -p` y ejecuta `SOURCE C:/ruta/a/QoriTalento_MVP/database/01_schema_unified.sql;`.
+
+Después, para cargar los datos ficticios de desarrollo:
+
+```bash
+mysql -u root -p < database/02_seed_1000.sql
+```
+
+> **PowerShell:** `cmd /c "mysql -u root -p < database\02_seed_1000.sql"`.
+> En el cliente MySQL: `SOURCE C:/ruta/a/QoriTalento_MVP/database/02_seed_1000.sql;`.
+
+En HeidiSQL, abre el archivo completo `02_seed_1000.sql` en una pestaña nueva de consulta y ejecútalo con F9. Incluye `DELIMITER ^^` para separar correctamente el procedimiento; no ejecutes solo una selección ni lo pegues en el editor de procedimientos.
+
+El seed requiere permisos de creación/ejecución/eliminación de su procedimiento, además de DML; usar la cuenta de instalación. La cuenta de aplicación conserva permisos mínimos. La carga es transaccional y su marca de auditoría impide duplicar el lote si se repite. Los 1000 registros se distribuyen entre tablas; incluyen **24 usuarios**, no 1000 usuarios. Los correos son ficticios bajo `@demo.qoritalento.test`.
+
+#### Credenciales de prueba
+
+Disponibles después de ejecutar `02_seed_1000.sql`. El script adicional `03_seed_resultados_1000_postulantes.sql` reutiliza estas cuentas y conserva sus contraseñas.
+
+- **Reclutador — María Paredes:** correo `reclutador1@demo.qoritalento.test`, contraseña `QoriDemo2026!`.
+- **Postulante — Valeria Paredes:** correo `postulante01@demo.qoritalento.test`, contraseña `QoriDemo2026!`.
+
+No hay una cuenta administradora implementada. También existen `reclutador2` a `reclutador4` y `postulante02` a `postulante20`, todos bajo `@demo.qoritalento.test` y con la misma contraseña. Las 999 cuentas adicionales del script `03` también usan `QoriDemo2026!`. Los usuarios anteriores a estas cargas conservan sus propias credenciales.
 
 ### 1.2 Crear el usuario de la aplicación
 
@@ -78,7 +105,7 @@ FLUSH PRIVILEGES;
 mysql -u root -p -e "SELECT COUNT(*) AS tablas FROM information_schema.tables WHERE table_schema='qori_talento' AND table_type='BASE TABLE';"
 ```
 
-Debe devolver **24**. El script no migra ni altera tablas existentes: cualquier cambio de esquema requiere un script aparte.
+Debe devolver **27** en una instalación nueva. El script no migra ni altera tablas existentes: cualquier cambio de esquema requiere un script aparte.
 
 
 ### 1.4 DNI en el perfil
@@ -89,7 +116,21 @@ El perfil requiere la columna opcional `users.dni`. Antes de iniciar el backend,
 SHOW COLUMNS FROM users LIKE 'dni';
 ```
 
-Si no aparece, aplica una sola vez `database/05_profile_dni.sql` con una cuenta que tenga permiso `ALTER`. La migración agrega una columna `CHAR(8)` nullable y no modifica cuentas existentes. Si ya existe, no vuelvas a ejecutarla; verifica que sea compatible. No se requiere conceder `ALTER` al usuario de la aplicación. El DNI se guarda como texto para conservar ceros iniciales y su formato no verifica la identidad de la persona.
+El esquema completo ya incluye `users.dni CHAR(8) NULL`. Si no aparece, la base corresponde a una versión anterior: revisar su estructura y preparar la migración necesaria, o recuperar la migración histórica desde Git. Volver a ejecutar el esquema completo no añade columnas a una tabla existente. No se requiere conceder `ALTER` al usuario de la aplicación. El DNI se guarda como texto para conservar ceros iniciales y su formato no verifica la identidad de la persona.
+
+### 1.5 Carga adicional: 1000 postulantes en Resultados y comparación
+
+Después de cargar `02_seed_1000.sql`, puedes ejecutar **opcionalmente** `database/03_seed_resultados_1000_postulantes.sql` completo. En HeidiSQL, ábrelo en una pestaña nueva de consulta y pulsa F9. Usa la misma cuenta de instalación con permisos para procedimientos.
+
+Esta carga agrega **999 usuarios nuevos** y reutiliza `postulante01@demo.qoritalento.test`: la oferta principal **Desarrollador/a Frontend** tendrá 1000 personas distintas, 200 por estado (`PENDING`, `IN_REVIEW`, `SHORTLISTED`, `ADVANCES`, `NOT_ADVANCES`). Agrega otras cuatro ofertas con una postulación de esa misma cuenta para mostrar los cinco estados. Son **1004 postulaciones nuevas**, además de sus documentos, perfiles, pruebas, revisiones y eventos; no equivale al lote de 1000 filas del script anterior.
+
+Los nombres y textos profesionales no incluyen sufijos de demostración. Se normalizan únicamente los nombres originales de las dos cuentas principales del seed base, si aún conservan esos valores; no se cambian sus contraseñas. Los datos siguen siendo sintéticos y quedan identificados en el archivo y en auditoría. Los correos adicionales usan el dominio reservado `@correo.qoritalento.test`. No se ejecuta IA, no se generan rankings ni se decide automáticamente por puntaje. La carga es transaccional y repetirla conserva los cambios realizados desde la aplicación.
+
+Para recorrer el flujo, usa dos sesiones de navegador independientes:
+
+1. Como **reclutador**, entra con `reclutador1@demo.qoritalento.test` y contraseña `QoriDemo2026!`. En **Resultados y comparación**, selecciona **Desarrollador/a Frontend**. Revisa las 50 páginas, filtra estados y busca **Valeria Paredes**. Su postulación principal empieza en revisión y conserva disponibles los siguientes pasos.
+2. Como **postulante**, entra con `postulante01@demo.qoritalento.test` y la misma contraseña. En **Mis postulaciones** verás los cinco casos nuevos. En **Diseñador/a de Interfaces**, abre el CV para revisar y confirmar el perfil pendiente. En **Mis exámenes**, inicia y envía la prueba de **Desarrollador/a Frontend**.
+3. Vuelve al reclutador, abre la evaluación de Valeria, revisa los tres requisitos con evidencia y guarda la revisión. Consulta sus resultados y registra **Preseleccionado**; recarga el seguimiento del postulante para ver el cambio. Después puedes registrar **Avanza** o **No avanza**. La decisión final no admite reversión.
 
 ## 2. Configurar y ejecutar el backend
 
@@ -198,26 +239,7 @@ No hay linter ni pruebas automatizadas de frontend configuradas.
 - **`db-check` devuelve `503`:** confirma que MySQL está en ejecución, que `DB_PASSWORD` es correcta y que el usuario existe para el host usado. Prueba `mysql -u qori_app -p -h 127.0.0.1`.
 - **`EADDRINUSE` en el puerto 3001 o 4321:** cierra el proceso que lo ocupa o cambia `PORT` en `Backend/.env`. Si cambias el puerto del backend, actualiza también el proxy en `Frontend/astro.config.mjs`.
 - **Swagger da error o no encuentra el YAML:** inicia el backend desde `Backend/`, no desde la raíz del repositorio.
-- **PowerShell rechaza `<`:** usa `cmd /c "mysql -u root -p < database\01_schema.sql"` o el comando `SOURCE` dentro del cliente MySQL.
+- **PowerShell rechaza `<`:** usa `cmd /c "mysql -u root -p < database\01_schema_unified.sql"` o el comando `SOURCE` dentro del cliente MySQL.
 - **`npm install` falla en la raíz:** no hay `package.json` raíz. Ejecuta la instalación dentro de `Backend/` o `Frontend/`.
 - **El frontend muestra la API como “No disponible”:** verifica que el backend esté corriendo en `127.0.0.1:3001`. El proxy solo aplica en desarrollo.
 - **Versión de Node incorrecta:** actualiza a Node >= 20.19.0; `package.json` declara esa versión mínima.
-
-## Documentación del proyecto
-
-- `docs-mvp/REQUERIMIENTOS.md` — checklist de requisitos (RSF, RSNF, UI).
-- `docs-mvp/REGLAS-NEGOCIO.md` — reglas confirmadas y decisiones pendientes B-01..B-10.
-- `docs-mvp/ARQUITECTURA.md` — arquitectura de cuatro capas y frontend modular.
-- `docs-mvp/PROGRESO.md` — etapas, evidencia y estado real.
-- `docs-mvp/API-PREVISTA.md` — catálogo planeado de 38 operaciones (no implementadas).
-- `Backend/openapi-implemented.yaml` — contrato OpenAPI de rutas implementadas (Swagger).
-- `contratos/openapi-3.1-draft.yaml` — contrato OpenAPI planeado del SDD.
-
-## Alcance y seguridad
-
-- **Nunca** subas `Backend/.env` al repositorio. Las credenciales viven solo en el entorno local.
-- El usuario de base de datos debe tener el mínimo privilegio necesario.
-- No inventes ni implementes las decisiones pendientes B-01..B-10; consulta `docs-mvp/REGLAS-NEGOCIO.md`.
-- El backend verifica propietario y rol en cada operación: no confíes en un `user_id` enviado por el formulario.
-- Los CV deben ser PDF con texto y almacenarse de forma privada, fuera de carpetas públicas.
-- La evaluación con IA (Ollama `qwen2.5:7b-instruct`) es indicativa y requiere revisión humana.
