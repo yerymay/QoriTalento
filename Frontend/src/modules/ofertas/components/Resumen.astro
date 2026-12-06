@@ -1,0 +1,62 @@
+---
+import Espacio from '../../auth/components/Espacio.astro';
+import Button from '../../compartido/components/ui/Button.astro';
+import Panel from '../../compartido/components/ui/Panel.astro';
+import Alert from '../../compartido/components/ui/Alert.astro';
+import EmptyState from '../../compartido/components/ui/EmptyState.astro';
+import ResumenSkeleton from './ResumenSkeleton.astro';
+import '../resumen.css';
+const metrics = [
+  {key:'published',label:'Ofertas publicadas',help:'Visibles para postulantes',path:'M9 7V5a3 3 0 0 1 6 0v2M4 8h16v12H4zM4 12h16M9 8v12m6-12v12'},
+  {key:'applications',label:'Postulaciones recibidas',help:'En todas tus ofertas',path:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'},
+  {key:'pending',label:'Pendientes de revisión',help:'Pendientes de evaluación',path:'M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'},
+  {key:'advances',label:'Avanzan en el proceso',help:'Con decisión registrada',path:'m3 17 6-6 4 4 8-10M15 5h6v6'},
+];
+---
+<Espacio view="summary" role="RECRUITER" title="Resumen" description="Tu equipo, conectado con el mejor talento.">
+  <Button slot="page-actions" as="a" variant="primary" href="/reclutador/nueva-oferta" data-summary-create hidden><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14" /></svg>Crear oferta</Button>
+  <ResumenSkeleton slot="loading" />
+  <div data-summary class="resumen-layout" aria-busy="true">
+    <div data-summary-loading role="status"><span class="sr-only">Cargando resumen de reclutamiento…</span><ResumenSkeleton /></div>
+    <Alert data-summary-error tone="error" title="No pudimos cargar el resumen" hidden>
+      <p>El servicio no está disponible o se interrumpió la conexión. Vuelve a intentarlo.</p>
+      <Button slot="action" variant="secondary" data-summary-retry>Reintentar</Button>
+    </Alert>
+    <div data-summary-content class="resumen-layout" hidden>
+      <dl class="resumen-metrics" aria-label="Actividad de tus ofertas">
+        {metrics.map(metric=> <Panel as="div" class="resumen-metric">
+          <dt class="resumen-metric-label"><span>{metric.label}</span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d={metric.path} /></svg></dt>
+          <dd data-summary-metric={metric.key} class="resumen-metric-value"></dd><dd class="resumen-muted text-sm">{metric.help}</dd>
+        </Panel>)}
+      </dl>
+      <Panel class="resumen-next" aria-labelledby="summary-next-heading">
+        <h2 id="summary-next-heading" class="text-lg font-semibold">Tu próximo paso</h2>
+        <div class="resumen-next-content">
+          <div class="min-w-0"><span data-summary-next-label class="ui-badge mb-3"></span><h3 data-summary-next-title class="font-semibold"></h3><p data-summary-next-copy class="resumen-muted mt-2 max-w-prose"></p></div>
+          <Button as="a" variant="secondary" data-summary-next-link href="/reclutador/resultados" class="shrink-0"><span data-summary-next-action>Revisar postulantes</span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></Button>
+        </div>
+      </Panel>
+      <Panel class="resumen-recent" aria-labelledby="summary-recent-heading">
+        <div class="resumen-section-header"><h2 id="summary-recent-heading" class="text-lg font-semibold">Ofertas recientes</h2><Button as="a" variant="secondary" href="/reclutador/ofertas">Ver todas</Button></div>
+        <div data-summary-table><table class="resumen-table">
+          <caption class="sr-only">Tus tres ofertas más recientes, ordenadas por fecha de creación.</caption>
+          <thead><tr><th scope="col">Oferta</th><th scope="col">Estado</th><th scope="col" class="resumen-number">Postulantes</th><th scope="col">Publicación</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+          <tbody data-summary-rows></tbody>
+        </table></div>
+        <EmptyState data-summary-empty title="Tu próxima contratación empieza aquí" description="Crea tu primera oferta y reúne las postulaciones de tu equipo en un solo lugar." hidden><a href="/reclutador/nueva-oferta" class="q-link">Crear mi primera oferta</a></EmptyState>
+      </Panel>
+      <p data-summary-updated class="resumen-muted text-sm" role="status"></p>
+    </div>
+    <template data-summary-row><tr>
+      <th scope="row"><a data-recent-title class="resumen-job-title" href="/reclutador/editar-oferta"></a><p data-recent-meta class="resumen-muted mt-1 text-sm font-normal"></p></th>
+      <td data-label="Estado"><span data-recent-status class="ui-badge"></span></td>
+      <td data-label="Postulantes" class="resumen-number"><a data-recent-applicants class="resumen-count" href="/reclutador/postulantes"></a></td>
+      <td data-label="Publicación" class="resumen-date"><time data-recent-date></time></td>
+      <td class="resumen-actions"><div class="ui-menu" data-ui-menu>
+        <Button variant="icon" data-ui-menu-trigger aria-haspopup="menu" aria-expanded="false"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></Button>
+        <div role="menu" class="ui-menu-popup" hidden><a role="menuitem" data-recent-edit href="/reclutador/editar-oferta">Gestionar oferta</a><a role="menuitem" data-recent-review href="/reclutador/postulantes">Ver postulantes</a></div>
+      </div></td>
+    </tr></template>
+  </div>
+</Espacio>
+<script>import { initResumen } from '../resumen'; initResumen();</script>

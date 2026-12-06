@@ -8,6 +8,7 @@ import { startExamExpiryWorker } from './modules/examenes/services/expiry-worker
 import { MySqlPostulacionesRepository } from './modules/postulaciones/persistence/mysql-postulaciones.repository.js';
 import { MySqlCvRepository } from './modules/cv/persistence/mysql-cv.repository.js';
 import { MySqlOfertasRepository } from './modules/ofertas/persistence/mysql-ofertas.repository.js';
+import { MySqlResumenRepository } from './modules/ofertas/persistence/mysql-resumen.repository.js';
 import { MySqlAuthRepository } from './modules/auth/persistence/mysql-auth.repository.js';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
@@ -18,6 +19,6 @@ import { MySqlSystemRepository } from './modules/system/persistence/mysql-system
 const repo = new MySqlSystemRepository(getMysqlPool());
 const exams = new MySqlExamenesRepository(getMysqlPool());
 startExamExpiryWorker(new ExamenesService(exams), () => console.error('No se pudo ejecutar el cierre de exámenes; se reintentará.'));
-createApp(repo, new MySqlAuthRepository(getMysqlPool()), new MySqlOfertasRepository(getMysqlPool()), new MySqlPostulacionesRepository(getMysqlPool()), new MySqlCvRepository(getMysqlPool()), exams, new MySqlEvaluacionRepository(getMysqlPool()), new OllamaEvaluationAssistant(), new MySqlSeleccionRepository(getMysqlPool()), new MySqlSeguimientoRepository(getMysqlPool())).listen(env.port, '127.0.0.1', () => {
+createApp(repo, new MySqlAuthRepository(getMysqlPool()), new MySqlOfertasRepository(getMysqlPool()), new MySqlPostulacionesRepository(getMysqlPool()), new MySqlCvRepository(getMysqlPool()), exams, new MySqlEvaluacionRepository(getMysqlPool()), new OllamaEvaluationAssistant(), new MySqlSeleccionRepository(getMysqlPool()), new MySqlSeguimientoRepository(getMysqlPool()), new MySqlResumenRepository(getMysqlPool())).listen(env.port, '127.0.0.1', () => {
   console.log(`Qori Talento API disponible localmente en http://127.0.0.1:${env.port}`);
 });

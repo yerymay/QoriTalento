@@ -4,6 +4,18 @@
 
 **Estado actual (2026-11-25):** la copia local contiene los ocho módulos M01–M08 en su alcance implementado. M08 incorpora seguimiento propio e historial real conectado a las decisiones de M07, comprobado con API, MariaDB y navegador. Esto no cierra todos los requisitos del MVP: siguen pendientes la validación de precisión/rúbrica y umbrales B-06, B-07, retención automatizada y validación IHC integral. Ver evidencia y límites de cada módulo.
 
+## Vista Resumen del reclutador — 2026-12-06
+
+- Implementada `/reclutador/resumen`: entrada propia en la navegación y destino de inicio para el reclutador. Mantiene acceso independiente a Mis ofertas. Una sola pantalla, conservando Inter, Sky, temas y shell actuales.
+- Cuatro métricas sobre **todas** las ofertas propias: publicadas (`PUBLISHED`), postulaciones recibidas, pendientes (`PENDING`) y decisiones `ADVANCES`. Las postulaciones cuentan registros; el número de postulantes de cada oferta cuenta personas distintas, igual que Mis ofertas. No se calculan scores ni se modifican estados.
+- Siguiente paso contextual: revisión pendiente, cuenta sin ofertas, borradores por completar, ofertas sin postulaciones o revisión al día. Tres ofertas recientes por creación, con enlaces a gestión y postulantes, fecha real o “Sin publicar” y menú accesible por teclado.
+- `GET /api/v1/recruiter/summary` implementado en las cuatro capas dentro de M02; repositorio inyectado en `server.ts`, SQL parametrizado y snapshot de lectura consistente. Usa exclusivamente la identidad de sesión, exige rol reclutador y rechaza filtros/identificadores de usuario. Contrato en `Backend/openapi-implemented.yaml`.
+- Carga de sesión y consulta usan `Skeleton.astro` de la biblioteca compartida, compuesto con las mismas métricas, siguiente paso y filas apiladas en móvil. No hay retardos artificiales. Respeta movimiento reducido y descarta respuestas tardías tras perder la sesión. Incluye vacío, parcial y error con reintento.
+- Verificación: `Backend` check, 152 pruebas correctas (10 nuevas del resumen; 10 pruebas MySQL existentes omitidas por configuración), build. `Frontend` check sin errores/advertencias, build. `node tests/resumen.browser.mjs http://127.0.0.1:3010`: cinco estados, sesión vencida, respuesta tardía, enlaces, menú por teclado, movimiento reducido y ausencia de desbordamiento en 1440/390. Contraste mínimo medido en textos secundarios, badges, conteos y acción principal: 5.85:1. Detector mecánico de diseño: sin hallazgos.
+- Persistencia comprobada además con lectura real del repositorio sobre dos cuentas de la base local: una sin ofertas y otra con dos publicadas y una postulación pendiente. Sin escrituras ni cambios de esquema; la prueba automatizada de autorización usa repositorio falso y las capturas usan API sintética, no datos personales reales.
+- Capturas: `.impeccable/review/resumen-{1440,390}-{light,dark}.png` y `resumen-carga-{1440,390}-{light,dark}.png`; estados adicionales `resumen-{error,vacio,parcial}-mobile.png`. Resultado automatizado en `resumen-verificacion.json`, en la misma carpeta. Se preserva `DESIGN.md`; no se marca completada la validación IHC integral de requisitos existentes.
+- Revisión visual independiente final: `ship`, sin hallazgos materiales, tras inspeccionar las once capturas. La revisión confirma composición, temas y skeletons; no reemplaza las comprobaciones de API ni la validación IHC pendiente.
+
 ## Etapa 0 — Preparar y conectar
 
 - [x] Respaldar el repositorio; no sobrescribir `Backend/`, `Frontend/` ni documentación existente.

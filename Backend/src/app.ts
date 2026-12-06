@@ -25,8 +25,10 @@ import YAML from 'yaml';
 import { env } from './config/env.js';
 import { createSystemRoutes } from './modules/system/routes/system.routes.js';
 import type { SystemRepository } from './modules/system/repositories/system.repository.js';
+import type { ResumenRepository } from './modules/ofertas/repositories/resumen.repository.js';
+import { createResumenRoutes } from './modules/ofertas/routes/resumen.routes.js';
 
-export function createApp(repository: SystemRepository, authRepository?: AuthRepository, ofertasRepository?: OfertasRepository, postulacionesRepository?: PostulacionesRepository, cvRepository?: CvRepository, examenesRepository?: ExamenesRepository, evaluacionRepository?: EvaluacionRepository, evaluationAssistant?: EvaluationAssistant, seleccionRepository?: SeleccionRepository, seguimientoRepository?: SeguimientoRepository) {
+export function createApp(repository: SystemRepository, authRepository?: AuthRepository, ofertasRepository?: OfertasRepository, postulacionesRepository?: PostulacionesRepository, cvRepository?: CvRepository, examenesRepository?: ExamenesRepository, evaluacionRepository?: EvaluacionRepository, evaluationAssistant?: EvaluationAssistant, seleccionRepository?: SeleccionRepository, seguimientoRepository?: SeguimientoRepository, resumenRepository?: ResumenRepository) {
   const app = express();
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
@@ -41,6 +43,7 @@ export function createApp(repository: SystemRepository, authRepository?: AuthRep
   if (authRepository) app.use('/api/v1', createAuthRoutes(authRepository, { idleMinutes: env.sessionIdleMinutes, secure: env.nodeEnv === 'production' }));
 
   if (authRepository && ofertasRepository) app.use('/api/v1', createOfertasRoutes(ofertasRepository, new AuthService(authRepository, env.sessionIdleMinutes)));
+  if (authRepository && resumenRepository) app.use('/api/v1', createResumenRoutes(resumenRepository, new AuthService(authRepository, env.sessionIdleMinutes)));
 
 
 

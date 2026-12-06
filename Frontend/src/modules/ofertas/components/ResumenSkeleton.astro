@@ -1,0 +1,35 @@
+---
+import Panel from '../../compartido/components/ui/Panel.astro';
+import Skeleton from '../../compartido/components/ui/Skeleton.astro';
+---
+<div class="resumen-layout" aria-hidden="true">
+  <div class="resumen-metrics">
+    {Array.from({length:4},()=> <Panel as="div" class="resumen-metric">
+      <Skeleton heights={['2.5rem']} class="w-4/5" announce={false} />
+      <Skeleton heights={['2.25rem']} class="mt-3 w-1/4" announce={false} />
+      <Skeleton heights={['var(--resumen-help-height)']} class="mt-2 w-3/5" announce={false} />
+    </Panel>)}
+  </div>
+  <Panel as="div" class="resumen-next">
+    <Skeleton heights={['1.5rem']} class="w-44" announce={false} />
+    <div class="resumen-next-content">
+      <div><Skeleton heights={['1.75rem']} class="mb-3 w-44" announce={false} />
+      <Skeleton heights={['1.5rem']} class="w-3/4 sm:w-80" announce={false} />
+      <Skeleton heights={['var(--resumen-next-copy-height)']} class="mt-2 w-full" announce={false} /></div>
+      <Skeleton heights={['2.75rem']} class="resumen-skeleton-action w-52" announce={false} />
+    </div>
+  </Panel>
+  <Panel as="div" class="resumen-recent">
+    <div class="resumen-section-header"><Skeleton heights={['1.5rem']} class="w-40" announce={false} /><Skeleton heights={['2.75rem']} class="w-28" announce={false} /></div>
+    <table class="resumen-table">
+      <thead><tr>{['Oferta','Estado','Postulantes','Publicación','Acciones'].map(label=><th>{label}</th>)}</tr></thead>
+      <tbody>{Array.from({length:3},()=> <tr class="resumen-skeleton-row">
+        <th><div class="flex min-h-11 items-center"><Skeleton heights={['1.25rem']} class="w-4/5" announce={false} /></div><Skeleton heights={['1.25rem']} class="mt-1 w-3/5" announce={false} /></th>
+        <td data-label="Estado"><Skeleton heights={['1.75rem']} class="w-24" announce={false} /></td>
+        <td data-label="Postulantes" class="resumen-number"><Skeleton heights={['2.75rem']} class="ml-auto w-8" announce={false} /></td>
+        <td data-label="Publicación"><Skeleton heights={['1.25rem']} class="w-24" announce={false} /></td>
+        <td class="resumen-actions"><Skeleton heights={['2.75rem']} class="ml-auto w-11" announce={false} /></td>
+      </tr>)}</tbody>
+    </table>
+  </Panel>
+</div>

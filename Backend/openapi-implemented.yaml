@@ -18,6 +18,34 @@ components:
       schema: {type: string, enum: [web]}
       description: Cabecera obligatoria en mutaciones JSON y multipart; no se habilita CORS.
   schemas:
+    RecruiterSummary:
+      type: object
+      required: [totals, recent_jobs]
+      properties:
+        totals:
+          type: object
+          required: [jobs, published, drafts, applications, pending, advances]
+          properties:
+            jobs: {type: integer, minimum: 0, description: Todas las ofertas propias.}
+            published: {type: integer, minimum: 0, description: Ofertas propias en estado PUBLISHED.}
+            drafts: {type: integer, minimum: 0}
+            applications: {type: integer, minimum: 0, description: Postulaciones de todas las ofertas propias; incluye nuevos intentos permitidos.}
+            pending: {type: integer, minimum: 0, description: Postulaciones en estado PENDING.}
+            advances: {type: integer, minimum: 0, description: Postulaciones con decisión ADVANCES.}
+        recent_jobs:
+          type: array
+          maxItems: 3
+          description: Últimas tres ofertas propias por created_at e id descendentes. Conteos y filas usan el mismo snapshot.
+          items:
+            type: object
+            required: [id, title, area, status, applicant_count, published_at]
+            properties:
+              id: {type: string}
+              title: {type: string}
+              area: {type: string, nullable: true}
+              status: {type: string, description: Estado persistido; no se infieren transiciones.}
+              applicant_count: {type: integer, minimum: 0, description: Postulantes distintos de esta oferta.}
+              published_at: {type: string, format: date-time, nullable: true}
     TrackingApplication:
       type: object
       required:
@@ -1255,6 +1283,24 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Session'}
 paths:
+  /recruiter/summary:
+    get:
+      tags: [Ofertas]
+      summary: Resumen privado del reclutador autenticado
+      description: No admite filtros ni identificadores de usuario. Solo lectura; no calcula scores ni modifica estados.
+      security: [{CookieSession: []}]
+      responses:
+        '200':
+          description: Totales sobre todas las ofertas propias y tres ofertas recientes; ceros y lista vacía cuando no hay datos.
+          headers:
+            Cache-Control: {schema: {type: string, enum: [no-store]}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RecruiterSummary'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
   /candidate/applications/{applicationId}/cv-extraction:
     get:
       tags: [CV]
