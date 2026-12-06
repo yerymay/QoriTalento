@@ -14,6 +14,8 @@ export const env = {
   sessionIdleMinutes: integerEnvironment('SESSION_IDLE_MINUTES', 30),
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: integerEnvironment('PORT', 3001),
+  host: process.env.HOST ?? (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1'),
+  frontendDist: process.env.FRONTEND_DIST,
   dbHost: process.env.DB_HOST ?? '127.0.0.1',
   dbPort: integerEnvironment('DB_PORT', 3306),
   dbUser: process.env.DB_USER ?? 'qori_app',

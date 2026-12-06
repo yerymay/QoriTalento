@@ -68,6 +68,21 @@ export function createApp(repository: SystemRepository, authRepository?: AuthRep
   );
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specification));
 
+  // En Railway, Astro estático y API comparten origen y cookie de sesión.
+  // Solo se publica el build del frontend; nunca el repositorio ni los backups.
+  if (env.frontendDist) {
+    const root = resolve(env.frontendDist);
+    const frontend = express.static(root, { dotfiles: 'deny' });
+    app.use((req, res, next) => {
+      if (/^\/(?:api|api-docs|health)(?:\/|$)/.test(req.path)) return next();
+      frontend(req, res, next);
+    });
+    app.use((req, res, next) => {
+      if (!['GET', 'HEAD'].includes(req.method) || /^\/(?:api|api-docs|health)(?:\/|$)/.test(req.path)) return next();
+      res.status(404).sendFile('404.html', { root }, error => { if (error) next(error); });
+    });
+  }
+
   app.use((_req, res) => {
     res.status(404).json({
       error: { code: 'NOT_FOUND', message: 'Ruta no encontrada', request_id: res.locals.requestId },
