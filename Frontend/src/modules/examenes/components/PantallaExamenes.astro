@@ -1,7 +1,6 @@
 ---
-import Skeleton from '../../compartido/components/ui/Skeleton.astro';
+import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
 import Alert from '../../compartido/components/ui/Alert.astro';
-import Panel from '../../compartido/components/ui/Panel.astro';
 import Button from '../../compartido/components/ui/Button.astro';
 import Espacio from '../../auth/components/Espacio.astro';
 import '../examenes.css';
@@ -15,7 +14,7 @@ const descriptionI18n = view === 'editor' ? 'examenes.editor.desc' : view === 'a
 <Espacio view="exams" role={role} title={title} titleI18n={titleI18n} description={description} descriptionI18n={descriptionI18n}>
   <div data-exams data-ex-view={view} data-ex-role={role} class="space-y-5">
     <Alert as="div" data-ex-notice class="ui-alert" role="status" tabindex="-1" hidden></Alert>
-    <Panel as="div" data-ex-loading role="status" class="ui-panel space-y-5 p-6"><p data-i18n="texto.Q2FyZ2FuZG8gZXZhbHVhY2lvbmVzPw">Cargando evaluaciones…</p><Skeleton heights={["2.25rem","7rem"]} announce={false} /></Panel>
+    <div data-ex-loading role="status"><span class="sr-only" data-i18n="texto.Q2FyZ2FuZG8gZXZhbHVhY2lvbmVzPw">Cargando evaluaciones…</span><SkeletonVista variant={view==='editor'?'prueba-editor':view==='attempt'?'prueba':role==='RECRUITER'?'pruebas-propias':'pruebas'} /></div>
     <Button variant="secondary" data-ex-retry class="ui-button--secondary" type="button" hidden data-i18n="texto.Vm9sdmVyIGEgY2FyZ2Fy">Volver a cargar</Button>
     <div data-ex-content></div>
     <dialog data-ex-confirm aria-labelledby="ex-confirm-title" aria-describedby="ex-confirm-copy" class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/60 dark:bg-slate-900 dark:text-white">

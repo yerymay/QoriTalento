@@ -1,0 +1,9 @@
+---
+import Skeleton from './Skeleton.astro';
+interface Props { multiline?: boolean; class?: string }
+const {multiline=false, class:className}=Astro.props;
+---
+<div class:list={['min-w-0 space-y-2',className]} aria-hidden="true">
+  <Skeleton heights={['1.25rem']} class="w-2/5" announce={false} />
+  <Skeleton heights={[multiline?'8rem':'3.25rem']} announce={false} />
+</div>

@@ -1,6 +1,6 @@
 ---
-import Skeleton from '../../compartido/components/ui/Skeleton.astro';
-import Panel from '../../compartido/components/ui/Panel.astro';
+import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
+import { skeletonDeRuta } from '../../compartido/components/ui/skeleton-vistas';
 import Alert from '../../compartido/components/ui/Alert.astro';
 import Button from '../../compartido/components/ui/Button.astro';
 import Marca from './Marca.astro';
@@ -46,7 +46,7 @@ const {view='profile',role,title,titleI18n,description,descriptionI18n,parentHre
     </header>
     <main id="contenido" tabindex="-1" class="mx-auto w-full max-w-[1280px] space-y-6 p-4 sm:p-8">
       {view!=='profile' && <header class="flex flex-wrap items-start justify-between gap-4"><div><h1 class="text-3xl font-bold" data-i18n={titleI18n ?? (!title ? (role==='RECRUITER'?'espacio.misOfertas':'espacio.encuentraOportunidad') : undefined)}>{title ?? (role==='RECRUITER'?'Mis ofertas':'Encuentra tu próxima oportunidad')}</h1><p class="mt-2 text-slate-600 dark:text-slate-300" data-i18n={descriptionI18n ?? (!description ? 'espacio.tuEspacio' : undefined)}>{description ?? 'Tu espacio según el rol de tu cuenta.'}</p></div><slot name="page-actions" /></header>}
-      <div data-loading role="status"><span class="sr-only">Cargando tu cuenta…</span><slot name="loading"><Panel as="div" class="space-y-5 p-6"><p data-i18n="texto.Q2FyZ2FuZG8gdHUgY3VlbnRhPw">Cargando tu cuenta…</p><Skeleton heights={["2rem","3rem","3rem"]} announce={false} /></Panel></slot></div>
+      <div data-loading role="status"><span class="sr-only">Cargando tu cuenta…</span><slot name="loading"><SkeletonVista variant={skeletonDeRuta(Astro.url.pathname)} /></slot></div>
       <Alert as="div" data-feedback class="ui-alert" role="status" tabindex="-1" hidden></Alert>
       <Button variant="secondary" data-retry type="button" class="ui-button--secondary" hidden data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</Button>
       <Button as="a" variant="primary" data-signin href="/login" class="ui-button--primary inline-flex items-center" hidden data-i18n="texto.SW5pY2lhciBzZXNpP24">Iniciar sesión</Button>

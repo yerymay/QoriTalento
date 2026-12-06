@@ -1,7 +1,7 @@
 ---
 import Button from '../../compartido/components/ui/Button.astro';
 import Alert from '../../compartido/components/ui/Alert.astro';
-import Panel from '../../compartido/components/ui/Panel.astro';
+import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
 import Espacio from '../../auth/components/Espacio.astro';
 import Listado from './Listado.astro';
 import Editor from './Editor.astro';
@@ -20,7 +20,7 @@ const descriptionI18n = view === 'list' ? owned ? 'ofertas.lista.recDesc' : 'ofe
   <div data-ofertas data-job-view={view} data-job-owned={String(owned)} class="q-ofertas space-y-5">
     <Alert as="div" data-job-feedback class="ui-alert" role="status" tabindex="-1" hidden></Alert>
     <div data-job-recovery class="flex flex-wrap gap-3" hidden><Button variant="secondary" data-job-retry type="button" class="ui-button--secondary" data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</Button><a href={owned ? '/reclutador/ofertas' : '/postulante/ofertas'} class="q-link"><span data-i18n="revisado.afbd45731e06272b">Volver al listado</span></a></div>
-    <Panel as="div" data-job-loading class="ui-panel space-y-4 p-6" role="status" hidden><p><span data-i18n="revisado.03a61ec8d9305473">Cargando oferta…</span></p><div class="h-10 animate-pulse rounded bg-slate-200 dark:bg-slate-800"></div><div class="h-36 animate-pulse rounded bg-slate-200 dark:bg-slate-800"></div></Panel>
+    <div data-job-loading role="status" hidden><span class="sr-only" data-i18n="revisado.03a61ec8d9305473">Cargando oferta…</span><SkeletonVista variant={view==='new'?'oferta-nueva':view==='edit'?'oferta-editar':'oferta'} /></div>
     {view === 'list' ? <Listado owned={owned} /> : view === 'detail' ? <Detalle /> : <Editor wizard={view === 'new'} />}
   </div>
 </Espacio>

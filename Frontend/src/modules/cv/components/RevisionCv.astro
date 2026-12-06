@@ -3,6 +3,7 @@ import Panel from '../../compartido/components/ui/Panel.astro';
 import Alert from '../../compartido/components/ui/Alert.astro';
 import Button from '../../compartido/components/ui/Button.astro';
 import Espacio from '../../auth/components/Espacio.astro';
+import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
 import { fields } from '../cv.service';
 interface Props { recruiter?: boolean }
 const {recruiter=false}=Astro.props;
@@ -10,7 +11,7 @@ const {recruiter=false}=Astro.props;
 <Espacio view={recruiter?'home':'applications'} role={recruiter?'RECRUITER':'CANDIDATE'} title={recruiter?'Revisión del currículum':'Revisa los datos de tu CV'} titleI18n={recruiter?'cv.revision.recTitulo':'cv.revision.candTitulo'} description={recruiter?'Contrasta el documento con el perfil confirmado y registra tus observaciones.':'Revisa lo que encontramos, corrige lo necesario y confirma para actualizar tu perfil.'} descriptionI18n={recruiter?'cv.revision.recDesc':'cv.revision.candDesc'}>
   <div data-cv data-recruiter={String(recruiter)} class="space-y-5">
     <a href={recruiter?'/reclutador/ofertas':'/postulante/postulaciones'} class="q-link" data-i18n={recruiter?'texto.Vm9sdmVyIGEgbWlzIG9mZXJ0YXM':'cv.revision.volverPostulaciones'}>{recruiter?'Volver a mis ofertas':'Volver a mis postulaciones'}</a>
-    <Panel as="div" data-cv-loading class="ui-panel space-y-4 p-6" role="status"><p data-i18n="texto.TGV5ZW5kbyBjdXJyP2N1bHVtPw">Leyendo currículum…</p><div class="h-12 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700"></div><div class="h-32 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700"></div></Panel>
+    <div data-cv-loading role="status"><span class="sr-only" data-i18n="texto.TGV5ZW5kbyBjdXJyP2N1bHVtPw">Leyendo currículum…</span><SkeletonVista variant={recruiter?'cv-reclutador':'cv-postulante'} /></div>
     <Alert as="div" data-cv-message class="ui-alert" role="status" tabindex="-1" hidden></Alert>
     <Button variant="secondary" data-cv-retry type="button" class="ui-button--secondary" hidden data-i18n="texto.Vm9sdmVyIGEgY2FyZ2FyIGxhIHJldmlzaT9u">Volver a cargar la revisión</Button>
     <Panel as="div" data-cv-empty class="ui-panel space-y-3 p-6" hidden><h2 class="text-xl font-semibold" data-i18n="texto.Tm8gaGF5IHVuIENWIHBhcmEgcmV2aXNhcg">No hay un CV para revisar</h2><p data-i18n="texto.QWRqdW50YSB1biBQREYgY29uIHRleHRvIGEgdW5hIHBvc3R1bGFjaT9uIHBhcmEgY29tcGxldGFyIHR1IHBlcmZpbC4">Adjunta un PDF con texto a una postulación para completar tu perfil.</p><a href="/postulante/postulaciones" class="q-link" data-i18n="texto.TWlzIHBvc3R1bGFjaW9uZXM">Mis postulaciones</a></Panel>

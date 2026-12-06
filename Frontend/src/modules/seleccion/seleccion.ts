@@ -9,7 +9,7 @@ const link=(text:string,href:string)=>{const a=node('a',text,'q-link');a.href=hr
 export function initSelection(){
   const root=document.querySelector<HTMLElement>('[data-selection]');if(!root)return;
   const el=<T extends HTMLElement=HTMLElement>(name:string)=>document.querySelector<T>('[data-'+name+']')!;
-  const job=el<HTMLSelectElement>('job'),search=el<HTMLInputElement>('search'),state=el<HTMLSelectElement>('state');
+  const job=el<HTMLSelectElement>('job'),search=el<HTMLInputElement>('search'),state=root.querySelector<HTMLSelectElement>('select[data-state]')!;
   const dialog=el<HTMLDialogElement>('decision-dialog'),action=el<HTMLSelectElement>('decision-state'),reason=el<HTMLTextAreaElement>('decision-reason');
   let active=false,listRun=0,detailRun=0,page=1,total=0,sort='date',direction='desc',selected='',detail:Detail|null=null,saving=false,timer=0;
   const errorText=(e:unknown)=>e instanceof Error?e.message:'No se pudo completar la operación. Intenta de nuevo.';

@@ -2,7 +2,7 @@
 import Espacio from '../../auth/components/Espacio.astro';
 import Alert from '../../compartido/components/ui/Alert.astro';
 import Button from '../../compartido/components/ui/Button.astro';
-import Skeleton from '../../compartido/components/ui/Skeleton.astro';
+import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
 import '../seguimiento.css';
 ---
 <Espacio view="applications" role="CANDIDATE" title="Mis postulaciones" titleI18n="texto.TWlzIHBvc3R1bGFjaW9uZXM" description="Consulta el estado y los avances registrados en cada proceso." descriptionI18n="seguimiento.desc">
@@ -17,14 +17,14 @@ import '../seguimiento.css';
     <Alert data-app-notice tone="error" title="No se pudo actualizar el seguimiento" titleI18n="seguimiento.errorActualizar" hidden><p data-tracking-error-copy></p><Button slot="action" data-app-retry variant="secondary" data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</Button></Alert>
     <div data-tracking-grid class="tracking-layout">
       <section data-tracking-list-panel class="ui-panel min-w-0 overflow-hidden" data-i18n-aria-label="texto.TWlzIHBvc3R1bGFjaW9uZXM" aria-label="Mis postulaciones">
-        <div data-app-loading role="status" class="space-y-5 p-6"><p data-i18n="seguimiento.cargando">Cargando postulaciones…</p><Skeleton heights={['5rem','5rem','5rem']} announce={false} /></div>
+        <div data-app-loading role="status"><span class="sr-only" data-i18n="seguimiento.cargando">Cargando postulaciones…</span><SkeletonVista variant="postulaciones" embedded /></div>
         <div data-app-empty class="px-6 py-12 text-center" hidden><svg class="ui-icon mx-auto mb-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><h2 data-tracking-empty-title class="text-xl font-semibold" data-i18n="postulaciones.vacio.titulo">Tu primera postulación te espera</h2><p data-tracking-empty-copy class="mt-2 text-slate-600 dark:text-slate-300" data-i18n="seguimiento.vacioDesc">Encuentra una oferta y consulta aquí su avance.</p><a data-tracking-empty-link href="/postulante/ofertas" class="q-link mt-4" data-i18n="error404.explorarOfertas">Explorar ofertas</a><Button data-tracking-clear variant="secondary" class="mt-4" hidden data-i18n="texto.TGltcGlhciBmaWx0cm9z">Limpiar filtros</Button></div>
         <div data-app-list></div>
         <footer data-tracking-footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4 dark:border-slate-700" hidden><p data-tracking-count class="text-sm text-slate-600 dark:text-slate-300"></p><div class="flex gap-2"><Button data-tracking-prev variant="ghost" data-i18n="revisado.e4ce7c09d51e3b88">Anterior</Button><Button data-tracking-next variant="ghost" data-i18n="texto.U2lndWllbnRl">Siguiente</Button></div></footer>
       </section>
       <section data-tracking-detail class="ui-panel tracking-detail min-w-0 p-5 sm:p-6" aria-labelledby="tracking-detail-title" hidden>
         <div class="mb-5 flex items-start justify-between gap-3"><h2 id="tracking-detail-title" tabindex="-1" class="text-xl font-semibold" data-i18n="seguimiento.detalleTitulo">Seguimiento de mi postulación</h2><Button data-tracking-close variant="ghost" data-i18n="seleccion.cerrar">Cerrar</Button></div>
-        <div data-tracking-detail-loading role="status" class="space-y-4"><p data-i18n="seguimiento.cargandoHistorial">Cargando el historial…</p><Skeleton heights={['4rem','5rem','7rem']} announce={false} /></div>
+        <div data-tracking-detail-loading role="status"><span class="sr-only" data-i18n="seguimiento.cargandoHistorial">Cargando el historial…</span><SkeletonVista variant="historial" embedded /></div>
         <Alert data-tracking-detail-error tone="error" title="No se pudo actualizar el historial" titleI18n="seguimiento.errorHistorial" hidden><p data-tracking-detail-error-copy></p><Button data-tracking-detail-retry slot="action" variant="secondary" data-i18n="seguimiento.reintentarHistorial">Reintentar historial</Button></Alert>
         <div data-tracking-detail-content class="space-y-6"></div>
       </section>

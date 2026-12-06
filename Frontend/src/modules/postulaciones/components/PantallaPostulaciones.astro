@@ -5,6 +5,7 @@ import Button from '../../compartido/components/ui/Button.astro';
 import Badge from '../../compartido/components/ui/Badge.astro';
 import EmptyState from '../../compartido/components/ui/EmptyState.astro';
 import Espacio from '../../auth/components/Espacio.astro';
+import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
 import WizardPostulacion from './WizardPostulacion.astro';
 import './postulaciones.css';
 interface Props {view:'form'|'list'}
@@ -12,7 +13,7 @@ const {view}=Astro.props;
 ---
 <Espacio view={view==='list'?'applications':'home'} role="CANDIDATE" title={view==='form'?'Envía tu postulación':'Mis postulaciones'} titleI18n={view==='form'?'postulaciones.form.titulo':'texto.TWlzIHBvc3R1bGFjaW9uZXM'} description={view==='form'?'Tu experiencia es el inicio de una nueva historia.':'Sigue cada paso de tu proceso.'} descriptionI18n={view==='form'?'postulaciones.form.desc':'postulaciones.lista.desc'}>
 <div data-applications data-view={view} class="space-y-5">
-  <Panel data-app-loading role="status" class="space-y-4 p-6"><p data-i18n="revisado.5ec59ad7c16b1ce2">Cargando información…</p><div class="ui-skeleton h-20"></div></Panel>
+  <div data-app-loading role="status"><span class="sr-only" data-i18n="revisado.5ec59ad7c16b1ce2">Cargando información…</span><SkeletonVista variant={view==='form'?'postulacion':'postulaciones'} /></div>
   <Alert data-app-notice role="status" tabindex="-1" hidden />
   <div data-app-recovery class="flex flex-wrap gap-3" hidden><Button variant="secondary" data-app-retry type="button" data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</Button><a href="/postulante/postulaciones" class="q-link" data-i18n="revisado.dd67c99e5930c066">Ver mis postulaciones</a></div>
   {view==='form'?<WizardPostulacion />:<section data-i18n-aria-label="postulaciones.lista.aria" aria-label="Listado de postulaciones">

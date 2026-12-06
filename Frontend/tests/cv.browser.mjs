@@ -47,7 +47,7 @@ try{
   await shot('m04-desktop');
   await page.getByRole('button',{name:'Editar datos',exact:true}).click();await page.getByLabel('Nombre completo').fill('Ana Torres Corregida');
   await page.locator('[data-cv-reviewed]').check();failSave=true;await page.getByRole('button',{name:'Confirmar y actualizar perfil'}).click();
-  await expect(page.locator('[data-cv-message]')).toContainText('Tus correcciones siguen');await expect(page.getByLabel('Nombre completo')).toHaveValue('Ana Torres Corregida');
+  await expect(page.locator('[data-cv-message]')).toContainText('lo que escribiste sigue');await expect(page.getByLabel('Nombre completo')).toHaveValue('Ana Torres Corregida');
   failSave=false;await page.getByRole('button',{name:'Confirmar y actualizar perfil'}).click();await expect(page.locator('[data-cv-message]')).toContainText('Perfil actualizado');assert.equal(saves,2);await expect(page.getByLabel('Nombre completo')).toHaveAttribute('readonly','');
   await page.getByRole('link',{name:'Ver mi perfil actualizado'}).click();await expect(page.locator('[data-cv-profile-values]')).toContainText('Ana Torres Corregida');
   data={...data,confirmed:null,can_confirm:true,extraction:{...data.extraction,profile:{...profile,languages:[],phone:''},warnings:['Hay campos no detectados. Puedes completarlos.']}};

@@ -49,7 +49,7 @@ try{
  await page.getByLabel('Enunciado',{exact:true}).fill('Observa este fragmento:\nconst total = precios.reduce((suma, precio) => suma + precio, 0);\n\n¿Qué valor produce si precios es un arreglo vacío?');
  for(const [letter,value] of [['A','0'],['B','undefined'],['C','Lanza un error'],['D','Devuelve un arreglo vacío']])await page.getByLabel('Alternativa '+letter,{exact:true}).fill(value);
  await page.getByRole('radio',{name:'Alternativa A correcta'}).check();await shot('m05-editor-desktop');
- failSave=true;await page.getByRole('button',{name:'Guardar borrador'}).click();await expect(page.locator('[data-ex-notice]')).toContainText('Conservamos');await expect(page.getByLabel('Enunciado', {exact:true})).toHaveValue(/precios.reduce/);
+ failSave=true;await page.getByRole('button',{name:'Guardar borrador'}).click();await expect(page.locator('[data-ex-notice]')).toContainText('lo que escribiste sigue');await expect(page.getByLabel('Enunciado', {exact:true})).toHaveValue(/precios.reduce/);
  failSave=false;await page.getByRole('button',{name:'Guardar borrador'}).click();await expect(page.locator('[data-draft-status]')).toHaveText('Borrador guardado');
  await page.getByRole('button',{name:'Añadir pregunta',exact:true}).click();await page.getByLabel('Enunciado',{exact:true}).fill('¿Qué técnica evita concatenar entradas de usuario en una consulta SQL?');
  for(const [letter,value] of [['A','Consultas parametrizadas'],['B','Concatenación de cadenas'],['C','Interpolación directa'],['D','Quitar espacios']])await page.getByLabel('Alternativa '+letter,{exact:true}).fill(value);

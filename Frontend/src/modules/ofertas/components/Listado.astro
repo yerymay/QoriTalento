@@ -2,7 +2,7 @@
 import Panel from '../../compartido/components/ui/Panel.astro';
 import Alert from '../../compartido/components/ui/Alert.astro';
 import EmptyState from '../../compartido/components/ui/EmptyState.astro';
-import Skeleton from '../../compartido/components/ui/Skeleton.astro';
+import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
 import Badge from '../../compartido/components/ui/Badge.astro';
 import Button from '../../compartido/components/ui/Button.astro';
 import EstadoServicio500 from '../../compartido/components/EstadoServicio500.astro';
@@ -37,7 +37,7 @@ import VozInline from '../../compartido/components/VozInline.astro';
     {!owned && <p data-job-count data-job-list-control role="status" class="text-slate-600 dark:text-slate-300" hidden></p>}
     <EstadoServicio500 embedded />
     <Content class:list={["space-y-5",{"py-5":owned}]} data-job-results>
-    <div data-job-list-loading role="status" class="space-y-4"><span class="sr-only"><span data-i18n="revisado.19148f018bd24254">Cargando ofertas</span></span><Skeleton heights={["6rem","6rem","6rem"]} announce={false} /></div>
+    <div data-job-list-loading role="status"><span class="sr-only"><span data-i18n="revisado.19148f018bd24254">Cargando ofertas</span></span><SkeletonVista variant={owned?'ofertas-propias':'ofertas'} embedded /></div>
     <EmptyState data-job-empty align={owned ? "center" : "start"} class="py-10" hidden>
         <span slot="icon" aria-hidden="true" class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"><svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2M4 12h16M10 12v2h4v-2"/><path d="M17 4v4M15 6h4"/></svg></span>
         <h2 slot="title" data-empty-title class="text-xl font-semibold"></h2><p slot="description" data-empty-text class="mt-2 max-w-prose text-slate-600 dark:text-slate-300"></p>

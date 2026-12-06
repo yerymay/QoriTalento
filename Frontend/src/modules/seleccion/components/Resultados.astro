@@ -2,7 +2,7 @@
 import Espacio from '../../auth/components/Espacio.astro';
 import Alert from '../../compartido/components/ui/Alert.astro';
 import Button from '../../compartido/components/ui/Button.astro';
-import Skeleton from '../../compartido/components/ui/Skeleton.astro';
+import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
 import '../seleccion.css';
 ---
 <Espacio view="results" role="RECRUITER" title="Resultados y comparación" titleI18n="espacio.resultadosComparacion" description="Revisa los resultados y la evidencia antes de tomar una decisión." descriptionI18n="seleccion.desc">
@@ -16,7 +16,7 @@ import '../seleccion.css';
     <Alert data-list-error tone="error" title="No se pudieron cargar los resultados" titleI18n="seleccion.errorResultados" hidden tabindex="-1"><p data-list-error-copy></p><Button slot="action" data-list-retry variant="secondary" data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</Button></Alert>
     <div data-selection-grid class="selection-grid">
       <section data-results-panel class="ui-panel min-w-0 overflow-hidden" data-i18n-aria-label="seleccion.panelAria" aria-label="Resultados de postulantes">
-        <div data-results-loading class="space-y-5 p-6" role="status"><p data-i18n="seleccion.cargandoResultados">Cargando resultados…</p><Skeleton heights={['3rem','4rem','4rem','4rem']} announce={false}/></div>
+        <div data-results-loading role="status"><span class="sr-only" data-i18n="seleccion.cargandoResultados">Cargando resultados…</span><SkeletonVista variant="resultados" embedded /></div>
         <div data-results-empty class="px-6 py-12 text-center" hidden><svg class="ui-icon mx-auto mb-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h4"/></svg><h2 data-empty-title class="text-xl font-semibold" data-i18n="seleccion.sinPostulantes">Aún no hay postulantes</h2><p data-empty-copy class="mx-auto mt-2 max-w-lg text-slate-600 dark:text-slate-300"></p><Button data-clear-filters variant="secondary" class="mt-4" data-i18n="texto.TGltcGlhciBmaWx0cm9z">Limpiar filtros</Button><a data-empty-jobs href="/reclutador/ofertas" class="q-link mt-4" hidden data-i18n="seleccion.irOfertas">Ir a mis ofertas</a></div>
         <table data-results-table class="selection-table w-full" hidden>
           <caption class="sr-only" data-i18n="seleccion.tablaCaption">Resultados indicativos por postulante. El orden no representa un ranking.</caption>
@@ -30,7 +30,7 @@ import '../seleccion.css';
       </section>
       <section data-detail class="ui-panel selection-detail min-w-0 p-5 sm:p-6" aria-labelledby="selection-detail-title" hidden>
         <div class="mb-5 flex items-start justify-between gap-3"><h2 id="selection-detail-title" tabindex="-1" class="text-xl font-semibold" data-i18n="seleccion.fichaTitulo">Ficha del postulante</h2><Button data-detail-close variant="ghost" data-i18n-aria-label="seleccion.cerrarFichaAria" aria-label="Cerrar ficha" data-i18n="seleccion.cerrar">Cerrar</Button></div>
-        <div data-detail-loading role="status"><p data-i18n="seleccion.cargandoExpediente">Cargando expediente…</p><Skeleton heights={['4rem','6rem','6rem']} announce={false}/></div>
+        <div data-detail-loading role="status"><span class="sr-only" data-i18n="seleccion.cargandoExpediente">Cargando expediente…</span><SkeletonVista variant="ficha" embedded /></div>
         <Alert data-detail-error title="No se pudo cargar la ficha" titleI18n="seleccion.errorFicha" tone="error" hidden><p data-detail-error-copy></p><Button data-detail-retry slot="action" variant="secondary" data-i18n="seleccion.reintentarFicha">Reintentar ficha</Button></Alert>
         <div data-detail-content class="space-y-6"></div>
       </section>
