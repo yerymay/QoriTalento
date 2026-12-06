@@ -1,15 +1,58 @@
 ---
 import Button from '../../compartido/components/ui/Button.astro';
+import Panel from '../../compartido/components/ui/Panel.astro';
+import Alert from '../../compartido/components/ui/Alert.astro';
+import Skeleton from '../../compartido/components/ui/Skeleton.astro';
 import Espacio from '../../auth/components/Espacio.astro';
 import SkeletonVista from '../../compartido/components/ui/SkeletonVista.astro';
+import '../applicants.css';
 ---
 <Espacio view="home" role="RECRUITER" title="Currículums de la oferta" titleI18n="revisado.5e8d3c40f7b4d0d0" description="Consulta los perfiles confirmados y revisa cada documento original." descriptionI18n="cv.postulantes.descripcion">
-  <div data-cv-applicants class="space-y-5">
-    <a href="/reclutador/ofertas" class="q-link" data-i18n="texto.Vm9sdmVyIGEgbWlzIG9mZXJ0YXM">Volver a mis ofertas</a>
-    <p data-applicants-state role="status" data-i18n="texto.Q2FyZ2FuZG8gcG9zdHVsYW50ZXM_">Cargando postulantes…</p>
-    <div data-applicants-loading aria-hidden="true"><SkeletonVista variant="postulantes" embedded /></div>
-    <Button variant="secondary" data-applicants-retry type="button" class="ui-button--secondary" hidden data-i18n="texto.UmVpbnRlbnRhcg">Reintentar</Button>
-    <ul data-applicants-list class="divide-y divide-slate-200 dark:divide-slate-700"></ul>
+  <div slot="page-actions"><Button as="a" variant="secondary" href="/reclutador/ofertas"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 5-7 7 7 7M5 12h14" /></svg>Mis ofertas</Button></div>
+  <div data-cv-applicants class="applicants-view">
+    <div data-applicants-context class="applicants-context" hidden>
+      <div><h2 data-applicants-job></h2><p data-applicants-summary class="applicants-muted"></p></div>
+      <a data-applicants-results class="q-link">Ver resultados<svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+    </div>
+    <form data-applicants-filters class="applicants-filters" aria-label="Filtrar postulantes">
+      <div><label for="applicants-search">Buscar postulante</label><div class="applicants-search"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg><input id="applicants-search" data-applicants-search class="q-input" type="search" placeholder="Nombre o correo" maxlength="160" autocomplete="off" /></div></div>
+      <Button variant="secondary" data-applicants-filter-toggle aria-expanded="false" aria-controls="applicants-filter-fields"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M4 17h16M8 4v6m8 4v6" /></svg><span data-applicants-filter-label>Filtros</span></Button>
+      <div id="applicants-filter-fields" class="applicants-filter-fields">
+        <div><label for="applicants-confirmation">Perfil curricular</label><select id="applicants-confirmation" data-applicants-confirmation class="q-input"><option value="">Todos los perfiles</option><option value="confirmed">Confirmado</option><option value="pending">Por confirmar</option></select></div>
+        <div><label for="applicants-status">Estado del proceso</label><select id="applicants-status" data-applicants-status class="q-input"><option value="">Todos los estados</option><option value="PENDING">Pendiente de evaluación</option><option value="IN_REVIEW">En revisión</option><option value="SHORTLISTED">Preseleccionado</option><option value="ADVANCES">Avanza</option><option value="NOT_ADVANCES">No avanza</option></select></div>
+      </div>
+    </form>
+    <p data-applicants-state role="status" class="sr-only">Cargando postulantes…</p>
+    <div data-applicants-layout class="applicants-layout">
+      <Panel as="section" data-applicants-list-panel class="applicants-list-panel" aria-label="Postulantes de la oferta">
+        <div class="applicants-list-heading"><h3>Postulantes <span data-applicants-count class="applicants-count" hidden></span></h3><label class="sr-only" for="applicants-sort">Ordenar postulantes</label><select id="applicants-sort" data-applicants-sort><option value="date:desc">Más recientes</option><option value="date:asc">Más antiguos</option><option value="name:asc">Nombre A–Z</option></select></div>
+        <div data-applicants-loading aria-hidden="true" class="applicants-list-scroll"><SkeletonVista variant="postulantes" embedded /></div>
+        <div data-applicants-error class="p-5" hidden><Alert tone="error" title="No pudimos cargar los postulantes"><p data-applicants-error-copy></p><Button slot="action" variant="secondary" data-applicants-retry>Reintentar</Button></Alert></div>
+        <div data-applicants-empty class="applicants-empty" hidden><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 3h8l4 4v14H4V3h4Zm7 0v5h5M8 12h8m-8 4h5" /></svg><h3 data-applicants-empty-title>No hay postulaciones todavía</h3><p data-applicants-empty-copy class="applicants-muted">Los currículums aparecerán aquí cuando recibas postulaciones.</p><Button variant="secondary" data-applicants-clear hidden>Limpiar filtros</Button><a data-applicants-empty-back href="/reclutador/ofertas" class="q-link">Volver a mis ofertas</a></div>
+        <div data-applicants-scroll class="applicants-list-scroll" hidden tabindex="0" role="region" aria-label="Lista de postulantes"><ul data-applicants-list></ul></div>
+        <nav data-applicants-pagination class="applicants-pagination" aria-label="Paginación de postulantes" hidden><p data-applicants-range class="applicants-muted"></p><div><Button variant="icon" data-applicants-prev aria-label="Página anterior"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m14 6-6 6 6 6" /></svg></Button><span data-applicants-page class="applicants-page"></span><Button variant="icon" data-applicants-next aria-label="Página siguiente"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m10 6 6 6-6 6" /></svg></Button></div></nav>
+      </Panel>
+      <Panel as="section" id="applicant-detail" data-applicants-detail class="applicants-detail" aria-label="Revisión del currículum">
+        <div data-applicants-placeholder class="applicants-empty applicants-placeholder"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3" /><path d="M6 20v-2a6 6 0 0 1 12 0v2M4 3H2v18h20V3h-2" /></svg><h3>Un perfil a la vez, con todo a mano</h3><p class="applicants-muted">Selecciona un postulante para contrastar su perfil con el documento original y registrar tus observaciones.</p></div>
+        <div data-applicants-detail-shell hidden>
+          <header class="applicants-detail-header"><div class="applicants-detail-person"><span data-applicant-avatar class="applicants-avatar" aria-hidden="true"></span><div class="min-w-0"><h2 id="applicant-detail-title" data-applicant-name tabindex="-1"></h2><p data-applicant-date class="applicants-muted"></p></div><Button variant="icon" data-applicant-close aria-label="Cerrar perfil y volver a la lista"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 6 12 12M6 18 18 6" /></svg></Button></div><div class="applicants-detail-actions"><span data-applicant-confirmation class="ui-badge"></span><a data-applicant-evaluate class="ui-button--primary">Evaluar perfil<svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a></div></header>
+          <div class="applicants-tabs" role="tablist" aria-label="Secciones del currículum">{[['summary','Resumen'],['pdf','PDF original'],['notes','Notas']].map(([key,label],index)=><button type="button" id={`applicant-tab-${key}`} data-applicant-tab={key} role="tab" aria-selected={index===0?'true':'false'} tabindex={index===0?0:-1} aria-controls={`applicant-panel-${key}`}>{label}</button>)}</div>
+          <div data-applicant-detail-loading class="applicants-detail-body" hidden><div class="sr-only" role="status">Cargando currículum…</div><div aria-hidden="true" class="space-y-7">{Array.from({length:3},()=> <div class="space-y-3"><Skeleton heights={['1.25rem']} class="w-40" announce={false} /><Skeleton lines={3} announce={false} /></div>)}</div></div>
+          <div data-applicant-detail-error class="applicants-detail-body" hidden><Alert tone="error" title="No pudimos abrir el currículum"><p data-applicant-detail-error-copy></p><Button slot="action" variant="secondary" data-applicant-detail-retry>Reintentar revisión</Button></Alert></div>
+          <div data-applicant-detail-content hidden>
+            <section id="applicant-panel-summary" data-applicant-panel="summary" class="applicants-detail-body" role="tabpanel" aria-labelledby="applicant-tab-summary" tabindex="0"><Alert data-applicant-unconfirmed tone="warning" title="Perfil por confirmar" hidden>El postulante todavía no confirmó sus datos. Puedes consultar el PDF original y dejar una nota mientras completa su perfil.</Alert><div data-applicant-profile class="applicants-profile"></div><a data-applicant-full-review class="q-link mt-5">Abrir revisión completa<svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3h7v7m0-7L10 14M10 3H3v18h18v-7" /></svg></a></section>
+            <section id="applicant-panel-pdf" data-applicant-panel="pdf" class="applicants-detail-body applicants-pdf" role="tabpanel" aria-labelledby="applicant-tab-pdf" tabindex="0" hidden><div class="applicants-pdf-heading"><p data-applicant-filename class="applicants-muted"></p><a data-applicant-pdf-link class="q-link" target="_blank" rel="noopener">Abrir PDF</a></div><p data-applicant-no-pdf class="applicants-muted" hidden>No hay un documento disponible para esta postulación.</p><iframe data-applicant-pdf title="Currículum original del postulante"></iframe><p class="applicants-muted">Si no se muestra el documento, usa «Abrir PDF».</p></section>
+            <section id="applicant-panel-notes" data-applicant-panel="notes" class="applicants-detail-body" role="tabpanel" aria-labelledby="applicant-tab-notes" tabindex="0" hidden>
+              <p class="applicants-muted mb-5">Tus observaciones ayudan a contrastar la experiencia. No se muestran al postulante.</p>
+              <form data-applicant-note-form class="space-y-3"><label for="applicant-note" class="font-medium">Nueva observación</label><textarea id="applicant-note" name="body" class="q-input" rows="3" maxlength="4000" required placeholder="Registra lo que necesitas contrastar o conversar en entrevista."></textarea><div class="flex justify-end"><Button variant="secondary" data-applicant-note-save type="submit">Guardar nota</Button></div></form>
+              <Alert data-applicant-notes-error tone="error" class="mt-5" hidden><p data-applicant-notes-error-copy></p><Button slot="action" variant="secondary" data-applicant-notes-retry>Volver a cargar notas</Button></Alert>
+              <div data-applicant-notes-loading class="mt-6 space-y-5" hidden><span class="sr-only" role="status">Cargando notas…</span><div aria-hidden="true"><Skeleton lines={3} announce={false} /></div></div>
+              <p data-applicant-notes-empty class="applicants-muted mt-6" hidden>Todavía no tienes notas sobre este perfil.</p><ul data-applicant-notes class="applicants-notes"></ul>
+            </section>
+          </div>
+        </div>
+      </Panel>
+    </div>
   </div>
 </Espacio>
 <script>import { initApplicants } from '../applicants'; initApplicants();</script>

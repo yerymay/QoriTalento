@@ -29,7 +29,7 @@ await page.route('**/api/v1/**',async route=>{
   if(mode==='detail'&&path==='recruiter/jobs/10/results')return send(200,{items:[record],total:1,page:1,page_size:20});
   if(mode==='detail'&&path==='candidate/applications/tracking')return send(200,{items:[application],total:1,page:1,page_size:20,checked_at:new Date().toISOString()});
   await new Promise(resolve=>dataReleases.push(resolve));
-  if(mode==='success'&&path==='recruiter/jobs/10/applications')return send(200,{items:[{id:'1',name:profile.name,title:record.job_title,confirmed:true}]});
+  if(mode==='success'&&path==='recruiter/jobs/10/applications')return send(200,{items:[{id:'1',name:profile.name,email:profile.email,title:record.job_title,confirmed:true,status:'PENDING',submitted_at:'2026-12-01T14:00:00Z'}],total:1,page:1,page_size:20,job:{id:'10',title:record.job_title},counts:{total:1,confirmed:1,pending:0}});
   if(mode==='success'&&path==='candidate/profile')return send(200,{profile:{id:'1',source_cv_id:'1',confirmed_at:'2026-12-01T14:00:00Z',profile}});
   return send(503,{error:{code:'FIXTURE',message:'No se pudo consultar. Intenta nuevamente.',request_id:'fixture'}});
 });

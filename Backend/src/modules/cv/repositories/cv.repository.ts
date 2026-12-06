@@ -19,6 +19,18 @@ export interface CvContext {
   current_profile_id: string | null;
 }
 export interface CvNote { id: string; body: string; created_at: string }
+export interface CvApplicationQuery {
+  search: string; confirmation: 'confirmed' | 'pending' | null; status: string | null;
+  sort: 'date' | 'name'; direction: 'asc' | 'desc'; page: number; page_size: number;
+}
+export interface CvApplication {
+  id: string; name: string; email: string; title: string; confirmed: boolean;
+  status: string | null; submitted_at: string;
+}
+export interface CvApplicationPage {
+  items: CvApplication[]; total: number; job: { id: string; title: string };
+  counts: { total: number; confirmed: number; pending: number };
+}
 export type CvChange = { kind: 'extract'; extraction: Extraction }
   | { kind: 'confirm'; profile: CvProfile } | { kind: 'note'; body: string } | { kind: 'none' };
 export interface CvRepository {
@@ -27,5 +39,5 @@ export interface CvRepository {
   getProfile(candidateId: string): Promise<ConfirmedProfile | null>;
   getDocument(actor: Actor, applicationId: string, documentId: string): Promise<{ bytes: Buffer; filename: string }>;
   listNotes(actor: Actor, applicationId: string): Promise<CvNote[]>;
-  listApplications(ownerId: string, jobId: string): Promise<Array<{ id: string; name: string; title: string; confirmed: boolean }>>;
+  listApplications(ownerId: string, jobId: string, query: CvApplicationQuery): Promise<CvApplicationPage>;
 }

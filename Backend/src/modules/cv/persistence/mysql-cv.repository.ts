@@ -1,6 +1,6 @@
 import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
 import { AppError } from '../../../shared/errors.js';
-import type { Actor, ConfirmedProfile, CvChange, CvContext, CvRepository, Extraction } from '../repositories/cv.repository.js';
+import type { Actor, ConfirmedProfile, CvApplicationQuery, CvChange, CvContext, CvRepository, Extraction } from '../repositories/cv.repository.js';
 
 const parsed = <T>(value: unknown): T => (typeof value === 'string' ? JSON.parse(value) : value) as T;
 const confirmed = (row: RowDataPacket | undefined): ConfirmedProfile | null => row ? {
@@ -56,12 +56,32 @@ export class MySqlCvRepository implements CvRepository {
     const [rows] = await this.pool.execute<RowDataPacket[]>('SELECT CAST(id AS CHAR) id,note_body,created_at FROM recruiter_notes WHERE application_id=? AND author_user_id=? ORDER BY id DESC', [id, actor.id]);
     return rows.map(row => ({ id: row.id as string, body: row.note_body as string, created_at: new Date(row.created_at).toISOString() }));
   }
-  async listApplications(ownerId: string, jobId: string) {
-    const [jobs] = await this.pool.execute<RowDataPacket[]>('SELECT id FROM jobs WHERE id=? AND owner_user_id=?', [jobId, ownerId]);
-    if (!jobs[0]) throw new AppError(404, 'JOB_NOT_FOUND', 'La oferta no está disponible.');
-    const [rows] = await this.pool.execute<RowDataPacket[]>(`SELECT CAST(a.id AS CHAR) id,u.full_name name,j.title,
-      EXISTS(SELECT 1 FROM application_profile_snapshots s WHERE s.application_id=a.id) confirmed
-      FROM applications a JOIN users u ON u.id=a.candidate_user_id JOIN jobs j ON j.id=a.job_id WHERE j.id=? AND j.owner_user_id=? ORDER BY a.id DESC`, [jobId, ownerId]);
-    return rows.map(row => ({ id: row.id as string, name: row.name as string, title: row.title as string, confirmed: !!row.confirmed }));
+  async listApplications(ownerId: string, jobId: string, query: CvApplicationQuery) {
+    const c = await this.pool.getConnection();
+    try {
+      await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+      await c.beginTransaction();
+      const [jobs] = await c.execute<RowDataPacket[]>('SELECT CAST(id AS CHAR) id,title FROM jobs WHERE id=? AND owner_user_id=?', [jobId, ownerId]);
+      if (!jobs[0]) throw new AppError(404, 'JOB_NOT_FOUND', 'La oferta no está disponible.');
+      const confirmed = `EXISTS(SELECT 1 FROM application_profile_snapshots s JOIN candidate_profile_versions v ON v.id=s.profile_version_id
+        WHERE s.application_id=a.id AND v.candidate_user_id=a.candidate_user_id AND v.confirmed_at IS NOT NULL)`;
+      const [counts] = await c.execute<RowDataPacket[]>(`SELECT COUNT(*) total,COALESCE(SUM(${confirmed}),0) confirmed FROM applications a WHERE a.job_id=?`, [jobId]);
+      const args: string[] = [jobId, query.search, query.search, query.search];
+      let where = " WHERE a.job_id=? AND (?='' OR LOCATE(?,u.full_name)>0 OR LOCATE(?,u.email_normalized)>0)";
+      if (query.confirmation) where += ` AND ${query.confirmation === 'pending' ? 'NOT ' : ''}${confirmed}`;
+      if (query.status) { where += ' AND a.status=?'; args.push(query.status); }
+      const from = ' FROM applications a JOIN users u ON u.id=a.candidate_user_id';
+      const [total] = await c.execute<RowDataPacket[]>('SELECT COUNT(*) total' + from + where, args);
+      const order = query.sort === 'name' ? 'u.full_name' : 'COALESCE(a.submitted_at,a.created_at)';
+      const direction = query.direction === 'asc' ? 'ASC' : 'DESC';
+      const [rows] = await c.execute<RowDataPacket[]>(`SELECT CAST(a.id AS CHAR) id,u.full_name name,u.email_normalized email,a.status,
+        COALESCE(a.submitted_at,a.created_at) submitted_at,${confirmed} confirmed` + from + where +
+        ` ORDER BY ${order} ${direction},a.id ${direction} LIMIT ${query.page_size} OFFSET ${(query.page - 1) * query.page_size}`, args);
+      await c.commit();
+      const all = Number(counts[0]!.total), ready = Number(counts[0]!.confirmed);
+      return { items: rows.map(row => ({ id: String(row.id), name: String(row.name), email: String(row.email), title: String(jobs[0]!.title),
+        confirmed: !!row.confirmed, status: row.status as string | null, submitted_at: new Date(row.submitted_at).toISOString() })),
+        total: Number(total[0]!.total), job: { id: String(jobs[0]!.id), title: String(jobs[0]!.title) }, counts: { total: all, confirmed: ready, pending: all - ready } };
+    } catch (error) { await c.rollback(); throw error; } finally { c.release(); }
   }
 }

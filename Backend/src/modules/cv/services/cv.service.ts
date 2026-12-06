@@ -1,5 +1,5 @@
 import { AppError } from '../../../shared/errors.js';
-import type { Actor, CvContext, CvProfile, CvRepository } from '../repositories/cv.repository.js';
+import type { Actor, CvApplicationQuery, CvContext, CvProfile, CvRepository } from '../repositories/cv.repository.js';
 import { extractPdf } from './extractor.js';
 
 const invalid = () => new AppError(400, 'INVALID_INPUT', 'Revisa los campos del perfil y sus límites.');
@@ -74,5 +74,22 @@ export class CvService {
     const text = data.body.trim(); await this.repo.change(actor, id, () => ({ kind: 'note', body: text }));
     return this.notes(actor, id);
   }
-  applications(actor: Actor, jobId: unknown) { this.role(actor, 'RECRUITER'); return this.repo.listApplications(actor.id, cvId(jobId)); }
+  async applications(actor: Actor, jobId: unknown, input: Record<string, unknown> = {}) {
+    this.role(actor, 'RECRUITER');
+    if (Object.keys(input).some(k => !['search','confirmation','status','sort','direction','page'].includes(k))) throw invalid();
+    const text = (key: string, fallback: string) => {
+      const value = input[key] ?? fallback;
+      if (typeof value !== 'string') throw invalid();
+      return value;
+    };
+    const search = text('search','').trim(), confirmation = text('confirmation',''), status = text('status','');
+    const sort = text('sort','date'), direction = text('direction','desc'), page = text('page','1');
+    if (search.length > 160 || !['','confirmed','pending'].includes(confirmation) ||
+      !['','PENDING','IN_REVIEW','SHORTLISTED','ADVANCES','NOT_ADVANCES'].includes(status) ||
+      !['date','name'].includes(sort) || !['asc','desc'].includes(direction) || !/^[1-9]\d{0,5}$/.test(page)) throw invalid();
+    const query: CvApplicationQuery = { search, confirmation: confirmation as CvApplicationQuery['confirmation'] || null,
+      status: status || null, sort: sort as CvApplicationQuery['sort'], direction: direction as CvApplicationQuery['direction'],
+      page: Number(page), page_size: 20 };
+    return { ...await this.repo.listApplications(actor.id, cvId(jobId), query), page: query.page, page_size: query.page_size };
+  }
 }

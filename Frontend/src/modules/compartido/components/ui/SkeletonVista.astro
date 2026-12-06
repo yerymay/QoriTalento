@@ -52,10 +52,17 @@ const editor=variant==='oferta-nueva'||variant==='oferta-editar'||variant==='pru
     <div class="sk-upload"><Skeleton heights={['3rem']} class="w-12" announce={false} /><Skeleton heights={['1.25rem']} class="w-3/4 max-w-sm" announce={false} /><Skeleton heights={['1rem']} class="w-48 max-w-full" announce={false} /></div>
     <div class="sk-footer !px-0 !pb-0"><Skeleton heights={['1rem']} class="w-40" announce={false} /><Skeleton heights={['3rem']} class="w-36" announce={false} /></div>
   </div>}
-  {variant==='postulantes' && <div class="space-y-5">
-    {!embedded && <Skeleton heights={['2.75rem']} class="w-48" announce={false} />}<Skeleton heights={['1.25rem']} class="w-3/5" announce={false} />
-    {Array.from({length:3},()=> <div class="sk-applicant-row"><div class="min-w-0 flex-1 space-y-3"><Skeleton heights={['1.75rem']} class="w-3/5" announce={false} /><Skeleton heights={['1.25rem']} class="w-4/5" announce={false} /></div><div class="sk-chips"><Skeleton heights={['2.75rem']} class="w-32" announce={false} /><Skeleton heights={['2.75rem']} class="w-36" announce={false} /></div></div>)}
-  </div>}
+  {variant==='postulantes' && <>
+    {!embedded && <><Skeleton heights={['1.5rem','1rem']} class="w-3/5" announce={false} /><div class="sk-applicants-filters">{Array.from({length:3},(_,index)=> <Campo class={index?'sk-applicants-extra-filter':''} />)}<div class="sk-applicants-filter-button"><Skeleton heights={['3.125rem']} class="w-28" announce={false} /></div></div></>}
+    <div class:list={[{'sk-applicants-layout':!embedded}]}>
+      <div class:list={[{'ui-panel':!embedded}]}>
+        {!embedded && <div class="sk-footer !border-t-0"><Skeleton heights={['1.25rem']} class="w-32" announce={false} /><Skeleton heights={['1.25rem']} class="w-28" announce={false} /></div>}
+        {Array.from({length:5},()=> <div class="sk-applicants-person"><Skeleton heights={['2.5rem']} class="sk-avatar w-10" announce={false} /><div class="min-w-0 flex-1 space-y-3"><Skeleton heights={['1.25rem']} class="w-4/5" announce={false} /><Skeleton heights={['1rem']} class="w-3/5" announce={false} /><Skeleton heights={['1.25rem']} class="w-28" announce={false} /></div><Skeleton heights={['1.25rem']} class="w-5" announce={false} /></div>)}
+        {!embedded && <div class="sk-footer"><Skeleton heights={['1rem']} class="w-24" announce={false} /><Skeleton heights={['2.75rem']} class="w-32" announce={false} /></div>}
+      </div>
+      {!embedded && <div class="ui-panel sk-pad sk-applicants-preview space-y-6"><div class="sk-person"><Skeleton heights={['2.5rem']} class="sk-avatar w-10" announce={false} /><Skeleton heights={['1.5rem','1rem']} class="w-3/5" announce={false} /></div><div class="sk-footer !border-0 !p-0"><Skeleton heights={['1.5rem']} class="w-32" announce={false} /><Skeleton heights={['2.75rem']} class="w-36" announce={false} /></div><div class="sk-chips">{Array.from({length:3},()=> <Skeleton heights={['1.25rem']} class="w-20" announce={false} />)}</div>{Array.from({length:3},()=> <div class="space-y-4"><Skeleton heights={['1.25rem']} class="w-40" announce={false} /><Skeleton lines={3} announce={false} /></div>)}</div>}
+    </div>
+  </>}
   {cv && <>
     <Skeleton heights={['1.75rem','1.25rem']} class="w-3/4" announce={false} />
     <div class="sk-chips sk-cv-tabs"><Skeleton heights={['2.75rem']} class="w-32" announce={false} /><Skeleton heights={['2.75rem']} class="w-32" announce={false} /></div>

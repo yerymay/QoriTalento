@@ -13,5 +13,5 @@ export class CvController {
   });
   notes = asyncHandler(async (req, res) => { res.json({ items: await this.service.notes(res.locals.session.user, req.params.applicationId) }); });
   addNote = asyncHandler(async (req, res) => { res.status(201).json({ items: await this.service.addNote(res.locals.session.user, req.params.applicationId, req.body) }); });
-  applications = asyncHandler(async (req, res) => { res.json({ items: await this.service.applications(res.locals.session.user, req.params.jobId) }); });
+  applications = asyncHandler(async (req, res) => { res.json(await this.service.applications(res.locals.session.user, req.params.jobId, req.query)); });
 }

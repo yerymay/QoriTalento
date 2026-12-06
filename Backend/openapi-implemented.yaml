@@ -1456,16 +1456,36 @@ paths:
   /recruiter/jobs/{jobId}/applications:
     get:
       tags: [CV]
-      summary: Listar postulaciones para revisar CV de una oferta propia
+      summary: Listar currículums de una oferta propia con búsqueda, filtros y paginación
       security: [{CookieSession: []}]
       parameters:
         - name: jobId
           in: path
           required: true
           schema: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
+        - name: search
+          in: query
+          description: Texto literal en nombre o correo; se eliminan espacios al inicio y final.
+          schema: {type: string, maxLength: 160}
+        - name: confirmation
+          in: query
+          schema: {type: string, enum: ['', confirmed, pending]}
+        - name: status
+          in: query
+          schema: {type: string, enum: ['', PENDING, IN_REVIEW, SHORTLISTED, ADVANCES, NOT_ADVANCES]}
+        - name: sort
+          in: query
+          schema: {type: string, enum: [date, name], default: date}
+        - name: direction
+          in: query
+          schema: {type: string, enum: [asc, desc], default: desc}
+        - name: page
+          in: query
+          description: Página de 20 elementos. Los filtros se combinan y conservan el aislamiento por propietario.
+          schema: {type: integer, minimum: 1, maximum: 999999, default: 1}
       responses:
         '200':
-          description: Operación completada; datos privados con Cache-Control no-store.
+          description: Página de currículums; total cuenta coincidencias y counts resume toda la oferta. Cache-Control no-store.
           content:
             application/json:
               schema:
@@ -1480,6 +1500,25 @@ paths:
                         name: {type: string}
                         title: {type: string}
                         confirmed: {type: boolean}
+                        email: {type: string, format: email}
+                        status: {type: [string, 'null']}
+                        submitted_at: {type: string, format: date-time}
+                  total: {type: integer, minimum: 0}
+                  page: {type: integer, minimum: 1}
+                  page_size: {type: integer, const: 20}
+                  job:
+                    type: object
+                    required: [id, title]
+                    properties:
+                      id: {type: string}
+                      title: {type: string}
+                  counts:
+                    type: object
+                    required: [total, confirmed, pending]
+                    properties:
+                      total: {type: integer, minimum: 0}
+                      confirmed: {type: integer, minimum: 0}
+                      pending: {type: integer, minimum: 0}
         '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}

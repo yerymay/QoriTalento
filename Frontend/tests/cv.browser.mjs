@@ -36,7 +36,7 @@ await page.route('**/api/v1/**',async route=>{
     data={...data,confirmed:{id:'1',source_cv_id:'10',confirmed_at:new Date().toISOString(),profile:input.profile},can_confirm:false,current_profile_id:'1'};return respond(200,data);
   }
   if(path==='candidate/profile')return respond(200,{profile:data.confirmed});
-  if(path==='recruiter/jobs/1/applications')return respond(200,{items:[{id:'1',name:'Ana Torres Corregida',title:data.title,confirmed:true}]});
+  if(path==='recruiter/jobs/1/applications')return respond(200,{items:[{id:'1',name:'Ana Torres Corregida',email:'ana@example.test',title:data.title,confirmed:true,status:'IN_REVIEW',submitted_at:'2026-12-01T14:00:00Z'}],total:1,page:1,page_size:20,job:{id:'1',title:data.title},counts:{total:1,confirmed:1,pending:0}});
   if(path.endsWith('/notes')){if(method==='POST')notes.push({id:'1',body:route.request().postDataJSON().body,created_at:new Date().toISOString()});return respond(method==='POST'?201:200,{items:notes});}
   return error(404,'NOT_FOUND','Ruta no disponible');
 });

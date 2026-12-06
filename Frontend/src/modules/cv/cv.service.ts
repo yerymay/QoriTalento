@@ -10,6 +10,11 @@ export interface Review {
   confirmed: Confirmed | null; current_profile_id: string | null; can_confirm: boolean;
 }
 export interface Note { id: string; body: string; created_at: string }
+export interface Applicant { id: string; name: string; email: string; title: string; confirmed: boolean; status: string | null; submitted_at: string }
+export interface ApplicantsPage {
+  items: Applicant[]; total: number; page: number; page_size: number;
+  job: { id: string; title: string }; counts: { total: number; confirmed: number; pending: number };
+}
 const path = (recruiter: boolean, id: string) => `${recruiter ? 'recruiter' : 'candidate'}/applications/${encodeURIComponent(id)}`;
 export const cv = {
   review: (recruiter: boolean,id: string) => getJson<Review>(`${path(recruiter,id)}/cv-extraction`),
@@ -17,7 +22,7 @@ export const cv = {
   profile: () => getJson<{profile:Confirmed|null}>('candidate/profile'),
   notes: (id: string) => getJson<{items:Note[]}>(`${path(true,id)}/notes`),
   addNote: (id: string,body: string) => requestJson<{items:Note[]}>(`${path(true,id)}/notes`, 'POST', {body}),
-  applications: (jobId: string) => getJson<{items:Array<{id:string;name:string;title:string;confirmed:boolean}>}>(`recruiter/jobs/${encodeURIComponent(jobId)}/applications`),
+  applications: (jobId: string, query = new URLSearchParams()) => getJson<ApplicantsPage>(`recruiter/jobs/${encodeURIComponent(jobId)}/applications?${query}`),
   documentUrl: (recruiter: boolean,id: string,doc: string) => `/api/v1/${path(recruiter,id)}/cv/${encodeURIComponent(doc)}`,
 };
 export const fields: Array<{key:keyof CvProfile;label:string;type?:'email'|'tel';max:number;multiline?:boolean;array?:boolean}> = [

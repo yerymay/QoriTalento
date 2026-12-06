@@ -50,7 +50,7 @@ describe.skipIf(process.env.TEST_MYSQL !== '1')('M04 con MySQL real',()=>{
     await expect(service.document({id:users[3]!,role:'RECRUITER'},appIds[0]!,first.document!.id)).rejects.toMatchObject({status:404});
     const reviewer=await service.review(owner,appIds[0]!);expect(reviewer.extraction).toBeNull();expect(reviewer.confirmed!.profile.name).toBe('Ana Corregida');
     await service.addNote(owner,appIds[0]!,{body:'Revisado con el documento.'});expect((await service.notes(owner,appIds[0]!))).toHaveLength(1);
-    expect((await service.applications(owner,jobIds[0]!))).toHaveLength(1);
+    expect((await service.applications(owner,jobIds[0]!)).items).toHaveLength(1);
     await applications.replace(candidate.id,appIds[0]!,file);
     const replacement=await service.review(candidate,appIds[0]!);expect(replacement.confirmed!.source_cv_id).toBe(first.document!.id);expect(replacement.document!.id).not.toBe(first.document!.id);
     await expect(service.confirm(candidate,appIds[0]!,payload)).rejects.toMatchObject({code:'CV_CHANGED'});

@@ -6,6 +6,13 @@
 .sk-chips {flex-wrap:wrap;}
 .sk-avatar {flex-shrink:0;}
 .sk-avatar>.ui-skeleton {border-radius:50%;}
+.sk-applicants-layout,.sk-applicants-filters{display:grid;gap:1.25rem;min-width:0;}
+.sk-applicants-filters{grid-template-columns:minmax(0,1fr) auto;align-items:end;}
+.sk-applicants-extra-filter{display:none;}
+@media(min-width:640px){.sk-applicants-filters{grid-template-columns:repeat(2,minmax(0,1fr));}.sk-applicants-filters>div:first-child{grid-column:1/-1;}.sk-applicants-extra-filter{display:block;}.sk-applicants-filter-button{display:none;}}
+.sk-applicants-person{display:flex;align-items:flex-start;gap:.75rem;padding:1.25rem 1rem;min-width:0;}
+.sk-applicants-preview{display:none;}
+@media(min-width:1280px){.sk-applicants-layout{grid-template-columns:minmax(21rem,.85fr) minmax(0,1.25fr);}.sk-applicants-filters{grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));}.sk-applicants-filters>div:first-child{grid-column:auto;}.sk-applicants-preview{display:block;}}
 .sk-footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1.25rem;border-top:1px solid var(--ui-border);}
 .sk-fields,.sk-account-grid,.sk-three,.sk-filters,.sk-job-cards {display:grid;gap:1.5rem;}
 .sk-filters .sk-chips {grid-column:1/-1;}
