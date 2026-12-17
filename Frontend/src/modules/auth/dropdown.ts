@@ -1,4 +1,5 @@
 import { Dropdown } from 'flowbite';
+import { traducir } from '../compartido/i18n';
 
 export function initRegistrationDropdowns(form: HTMLFormElement) {
   form.querySelectorAll<HTMLElement>('[data-select-dropdown]').forEach(root => {
@@ -9,7 +10,11 @@ export function initRegistrationDropdowns(form: HTMLFormElement) {
     const options = [...menu.querySelectorAll<HTMLButtonElement>('[data-dropdown-value]')];
     const sync = () => {
       const selected = options.find(option => option.dataset.dropdownValue === input.value);
-      if (selected) label.textContent = selected.textContent;
+      if (selected) {
+        if (selected.dataset.i18n) label.dataset.i18n = selected.dataset.i18n;
+        else delete label.dataset.i18n;
+        label.textContent = selected.dataset.i18n ? traducir(selected.dataset.i18n) : selected.textContent;
+      }
       options.forEach(option => option.setAttribute('aria-checked', String(option === selected)));
     };
     const dropdown = new Dropdown(menu, trigger, {
@@ -43,6 +48,7 @@ export function initRegistrationDropdowns(form: HTMLFormElement) {
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
       options[next]?.focus();
     });
+    input.addEventListener('change', sync);
     sync();
   });
 }

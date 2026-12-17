@@ -15,7 +15,7 @@ const sources=[{ref:'skills:0',text:'Desarrollo de aplicaciones con TypeScript y
 const criteria=[{id:'1',text:'Desarrollo con TypeScript',weight:30,suggestion:null,review:null},{id:'2',text:'Inglés avanzado para documentación técnica',weight:30,suggestion:null,review:null}];
 let revision=1;
 const view=()=>({application_id:'1',job_id:'10',job_title:'Desarrollador/a de aplicaciones web',candidate_name:'Valeria Quispe',confirmed,requirement_count:2,profile_max:60,
-  evaluation:prepared?{revision,profile_version_id:'5',sources,criteria,profile_max:60,model:assisted?'qwen2.5:7b-instruct':null,reviewed_by:saved?'1':null,reviewed_at:saved?new Date().toISOString():null}:null,
+  evaluation:prepared?{revision,profile_version_id:'5',sources,criteria,profile_max:60,model:assisted?'openai/gpt-oss-20b':null,reviewed_by:saved?'1':null,reviewed_at:saved?new Date().toISOString():null}:null,
   stale,exam_count:1,grades:[{attempt_id:'20',title:'Fundamentos web',correct:3,total:4,unanswered:1,percent:75}],
   profile_points:saved?45:0,exam_points:30,total:saved&&!stale?75:null,
   pending:stale?['Las fuentes cambiaron. Se conserva la revisión anterior; la reevaluación está pendiente de B-07.']:saved?[]:['Hay requisitos sin revisión o sin evidencia suficiente.']});
@@ -52,7 +52,7 @@ const go=async()=>{await page.goto(base+'/reclutador/evaluacion?application=1',{
 const shot=async name=>{
   await page.evaluate(()=>document.fonts.ready);
   await page.addStyleTag({content:'astro-dev-toolbar{display:none!important} *,*::before,*::after{animation:none!important;transition:none!important}'});
-  await page.evaluate(()=>scrollTo(0,0));
+  await page.evaluate(()=>{scrollTo(0,0);const list=document.querySelector('.evaluation-criteria');if(list)list.scrollTop=0;});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Desbordamiento '+name);
   await page.screenshot({path:fileURLToPath(new URL(name+'.png',output)),fullPage:true});
 };
@@ -98,7 +98,9 @@ try{
   await expect(page.locator('[data-human-confirm]')).not.toBeChecked();
   await expect(page.locator('[data-evaluation-total]')).toContainText('Pendiente');
   await go();
-  await page.getByRole('button',{name:'Solicitar sugerencias de Ollama'}).click();
+  await page.getByRole('button',{name:'Solicitar sugerencias de IA'}).click();
+  await expect(page.getByRole('heading',{name:'Sugerencia de IA',exact:true})).toHaveCount(2);
+  await expect(page.locator('[data-evaluation-form]')).not.toContainText('Ollama');
   await expect(page.locator('[data-use]')).toHaveCount(2);await shot('m06-suggestions-desktop');
   for(const button of await page.locator('[data-use]').all())await button.click();
   await page.locator('[data-human-confirm]').check();

@@ -4,7 +4,7 @@ info:
   version: 0.8.0
   description: >-
     Sistema, base M01 y M02: ofertas propias, requisitos y consulta de publicadas.
-    Las cuentas se activan al registrarse, sin OTP ni aprobación externa. Cualquier reclutador puede publicar varias ofertas completas sin cuota ni moderación previa. M03 incluye postulaciones con PDF y reemplazo del CV pendiente. M04 extrae texto y propone datos editables, actualiza el perfil al confirmar y permite revisión privada con notas. M05 implementa pruebas técnicas con publicación inmutable y reloj del servidor. M06 implementa calificación objetiva y revisión asistida por requisito con Ollama local y revisión humana; la fórmula 60/40 o perfil sobre 100 es indicativa y requiere validación para uso real. M07 incorpora resultados indicativos y selección humana sin reversión; M08 permite al postulante consultar estados e historial propios, con aislamiento y sin datos internos de selección.
+    Las cuentas se activan al registrarse, sin OTP ni aprobación externa. Cualquier reclutador puede publicar varias ofertas completas sin cuota ni moderación previa. M03 incluye postulaciones con PDF y reemplazo del CV pendiente. M04 extrae texto y propone datos editables, actualiza el perfil al confirmar y permite revisión privada con notas. M05 implementa pruebas técnicas con publicación inmutable y reloj del servidor. M06 implementa calificación objetiva y revisión asistida por requisito con Groq u Ollama local y revisión humana; la fórmula 60/40 o perfil sobre 100 es indicativa y requiere validación para uso real. M07 incorpora resultados indicativos y selección humana sin reversión; M08 permite al postulante consultar estados e historial propios, con aislamiento y sin datos internos de selección.
 servers:
   - url: /api/v1
 components:
@@ -2863,8 +2863,8 @@ paths:
     post:
       tags:
         - M06 Evaluación asistida
-      summary: Solicitar sugerencias de Ollama local
-      description: Compara requisitos con fuentes profesionales del perfil confirmado. Referencias inexistentes, duplicadas o sin evidencia para una valoración se rechazan. No sustituye revisiones humanas. Timeout de 120 segundos; el cliente debe esperar hasta 130 segundos. Conflicto 409 si cambia revisión o fuentes durante la llamada; 422 si el contenido es demasiado extenso, 429 si el modelo está ocupado, 502 si la respuesta no pasa la validación, 503 si Ollama falla. La salida siempre requiere revisión.
+      summary: Solicitar sugerencias de IA
+      description: Compara requisitos con fuentes profesionales del perfil confirmado mediante Groq u Ollama local según configuración privada del servidor. Groq recibe requisitos y fuentes profesionales, no el PDF ni campos separados de identidad/contacto; la demostración usa perfiles ficticios. Referencias inexistentes, duplicadas o sin evidencia para una valoración se rechazan. No sustituye revisiones humanas. Timeout de 120 segundos; el cliente debe esperar hasta 130 segundos. Conflicto 409 si cambia revisión o fuentes durante la llamada; 422 si el contenido es demasiado extenso, 429 si el modelo está ocupado o el proveedor limita las solicitudes, 502 si la respuesta no pasa la validación, 503 si la IA no está configurada o el proveedor falla. La salida siempre requiere revisión.
       security:
         - CookieSession: []
       parameters:

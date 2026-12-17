@@ -67,6 +67,8 @@ npm.cmd run db:import -- --env-file=.env.railway --file=../storage/backups/qorit
 El importador rechaza cualquier base con tablas existentes antes de escribir, comprueba
 el SHA-256 del SQL y verifica filas y PDF después de cargar. El archivo no contiene
 `DROP TABLE`, `CREATE DATABASE` ni `USE`: la conexión define el destino.
+Las inserciones se envían en bloques de hasta 200 filas o aproximadamente 256 KB para
+evitar una petición de red por fila al importar desde la computadora.
 No se carga automáticamente al arrancar ni se vuelve a ejecutar en cada despliegue.
 Si falla a mitad de la carga, no reintentar sobre las tablas parciales; revisar el problema
 y usar otra base vacía. La base original no se modifica.
@@ -130,11 +132,29 @@ base se necesita una operación real, como iniciar sesión y consultar ofertas.
 
 ## 6. Alcance de la IA
 
-Ollama está configurado actualmente en `http://127.0.0.1:11434` con
-`qwen2.5:7b-instruct`. Dentro del contenedor esa dirección no es la computadora local.
-La imagen no instala Ollama ni descarga el modelo. La asistencia IA devolverá su error
-controlado de indisponibilidad hasta que se prepare su alojamiento; la revisión manual
-se mantiene disponible. Este despliegue no introduce otro proveedor ni rankings IA.
+Para la demostración con datos ficticios, configurar en el servicio de aplicación:
+
+```dotenv
+AI_PROVIDER=groq
+GROQ_API_KEY=<clave privada configurada en Railway>
+GROQ_MODEL=openai/gpt-oss-20b
+```
+
+La clave nunca se incluye en Git, Docker ni el frontend. Sin `AI_PROVIDER`, el backend
+elige Groq si encuentra `GROQ_API_KEY`; si no, usa Ollama local. Seleccionar Groq sin
+clave impide el arranque con un mensaje de configuración, sin mostrar el secreto.
+Un fallo de Groq no cambia de proveedor ni modifica resultados: permite revisión manual.
+El modelo configurado debe admitir JSON Schema estricto. Comprobar disponibilidad y
+límites de la cuenta antes de la exposición; no se garantiza una latencia concreta.
+
+Con `AI_PROVIDER=ollama` se conserva `http://127.0.0.1:11434` y
+`qwen2.5:7b-instruct`. Dentro del contenedor esa dirección no es la computadora local;
+la imagen no instala Ollama ni descarga modelos. Railway debe usar Groq para esta demo.
+La IA recibe requisitos y fuentes profesionales del perfil confirmado, sin el PDF ni
+campos de identidad/contacto separados. El texto libre puede contener datos personales:
+usar solo perfiles ficticios en esta demostración. Toda sugerencia requiere revisión humana.
+
+Referencia: [salidas estructuradas de Groq](https://console.groq.com/docs/structured-outputs).
 
 ## Verificación local realizada el 6 de diciembre de 2026
 
@@ -150,7 +170,7 @@ se mantiene disponible. Este despliegue no introduce otro proveedor ni rankings 
 - Frontend: check (143 archivos, sin errores/advertencias/hints) y build (24 páginas).
 - Docker no se construyó localmente porque Docker no está instalado. La prueba del
   servidor de producción no sustituye la comprobación del build Linux en Railway.
-- Todavía no se creó un proyecto ni se importó o desplegó nada en Railway.
+- Esta verificación inicial fue local. La importación posterior en Railway se detalla abajo.
 
 Para repetir la prueba aislada con el servidor MySQL 8 instalado, desde `Backend/`:
 
@@ -162,6 +182,31 @@ La prueba crea una instancia temporal en `storage/verification/`, verifica el im
 y el servidor, guarda `<archivo>.sql.verification.json` y limpia la instancia temporal.
 No apuntar esta prueba a un servicio existente: administra exclusivamente su instancia
 local y no requiere las credenciales de la base original.
+
+## Estado posterior: base importada en Railway
+
+- El usuario creó los servicios QoriTalento y MySQL, habilitó el dominio con puerto 3009
+  y el acceso público de MySQL. Se usaron las credenciales del archivo privado `.env.railway`.
+- Se corrigió DB_HOST, donde se había pegado la URL completa; se separaron host y puerto.
+- La primera carga, una sentencia por fila, se pausó por lentitud de la conexión pública.
+  Antes de continuar se verificó que las 747 filas ya cargadas fueran idénticas a la copia.
+  Se continuó en 121 bloques, conservando registros existentes y sin borrar tablas.
+- Resultado: **27 tablas, 18.657 filas y 1.066 PDF importados**. Se compararon los hashes
+  de todos los PDF y todas las sentencias de datos de una exportación posterior de Railway
+  con la copia original: coincidencia completa. Evidencia privada en
+  `storage/backups/<copia>.sql.railway-verification.json`.
+- Creado y comprobado `qori_app` con SELECT, INSERT, UPDATE y DELETE exclusivamente
+  sobre la base de aplicación. Se verificó su conexión y lectura de los 1.026 usuarios.
+- Las variables completas para **QoriTalento → Variables → RAW Editor** están en
+  `Backend/.env.railway.app`. Es un archivo privado ignorado por Git y Docker; incluye
+  el puerto 3009, referencias privadas al servicio MySQL y una contraseña nueva para qori_app.
+- El usuario aplicó las variables y volvió a desplegar. Verificación real por HTTPS en
+  `https://qoritalento-production.up.railway.app`: `/`, `/login/` y `/health` responden 200;
+  health indica `ok`. Una petición de login con correo aleatorio inexistente devuelve
+  401 `INVALID_CREDENTIALS`, comprobando el acceso a MySQL desde el backend desplegado.
+  No se crearon cuentas ni se usaron contraseñas reales en esa comprobación.
+- **Pendiente de prueba manual:** inicio de sesión con una cuenta válida y apertura de
+  documentos desde la web. Ollama todavía no está alojado en la nube.
 
 Referencias oficiales: [MySQL](https://docs.railway.com/databases/mysql),
 [Dockerfile](https://docs.railway.com/builds/dockerfiles),

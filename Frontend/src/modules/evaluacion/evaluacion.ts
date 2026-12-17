@@ -133,7 +133,7 @@ export function initEvaluation(){
     const fieldset=content.querySelector<HTMLFieldSetElement>('[data-evaluation-fields]');
     const previous=buttons.map(button=>button.disabled);
     buttons.forEach(button=>button.disabled=true);if(fieldset)fieldset.disabled=true;
-    notice(operation==='assist'?'Solicitando sugerencias… La comparación local puede tardar hasta dos minutos.':operation==='save'?'Guardando revisión…':'Preparando evaluación…');message.dataset.tone='info';
+    notice(operation==='assist'?'Solicitando sugerencias… La comparación puede tardar hasta dos minutos.':operation==='save'?'Guardando revisión…':'Preparando evaluación…');message.dataset.tone='info';
     source?.setAttribute('aria-busy','true');
     const timer=setTimeout(()=>{source?.classList.add('ui-button-loading');},220);
     try{

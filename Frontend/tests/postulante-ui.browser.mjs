@@ -42,8 +42,8 @@ try{
  await expect(page.locator('[data-voz-estado]')).toContainText('No hay permiso');await expect(mic).toBeDisabled();
  await input.fill('Continúo escribiendo');await expect.poll(()=>queries.at(-1)).toBe('Continúo escribiendo');
  empty=true;await input.fill('Sin coincidencias');await expect(page.locator('[data-job-empty]')).toBeVisible();
- failed=true;await page.reload();await expect(page.locator('[data-job-list-error]')).toBeVisible();
- failed=false;empty=false;await page.locator('[data-job-list-retry]').click();await expect(page.locator('[data-job-list] li')).toHaveCount(1);
+ failed=true;await page.reload();await expect(page.locator('[data-job-service-error]')).toBeVisible();
+ failed=false;empty=false;await page.locator('[data-job-service-error] [data-job-list-retry]').click();await expect(page.locator('[data-job-list] li')).toHaveCount(1);
  await page.locator('[data-search-mic]').click();const count=queries.length;
  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('qori:session-cleared')));
  await page.evaluate(()=>window.testSpeak('buscar no autorizado'));await page.waitForTimeout(450);assert.equal(queries.length,count);

@@ -1,6 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
 import { access, mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -8,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify, parseArgs } from 'node:util';
 import dotenv from 'dotenv';
 import mysql from 'mysql2/promise';
+import { batchInserts } from './batch-inserts.mjs';
 
 const execute = promisify(execFile);
 const backend = fileURLToPath(new URL('../', import.meta.url));
@@ -100,17 +100,17 @@ async function main() {
       const file = resolve(backend, values.file);
       await access(file);
       const manifest = JSON.parse(await readFile(file + '.json', 'utf8'));
-      if (sha256(await readFile(file)) !== manifest.sha256) throw new Error('El SQL no coincide con su manifiesto SHA-256. No se importó.');
+      const contents = await readFile(file);
+      if (sha256(contents) !== manifest.sha256) throw new Error('El SQL no coincide con su manifiesto SHA-256. No se importó.');
+      const batched = batchInserts(contents.toString('utf8'));
       await new Promise((resolveImport, rejectImport) => {
         const child = spawn(tool.path, [...connection, '--binary-mode', '--max-allowed-packet=64M', settings.DB_NAME], { stdio: ['pipe', 'ignore', 'pipe'], windowsHide: true });
         child.stderr.resume(); // Puede incluir fragmentos privados de SQL: nunca mostrarlos.
-        const input = createReadStream(file);
-        const fail = () => { input.destroy(); child.kill(); rejectImport(new Error('Falló la importación. El destino puede haber quedado parcialmente cargado; no se reintentará automáticamente.')); };
+        const fail = () => { child.kill(); rejectImport(new Error('Falló la importación. El destino puede haber quedado parcialmente cargado; no se reintentará automáticamente.')); };
         child.on('error', fail);
         child.stdin.on('error', fail);
-        input.on('error', fail);
         child.on('close', code => code === 0 ? resolveImport() : fail());
-        input.pipe(child.stdin);
+        child.stdin.end(batched);
       });
       for (const [table, expected] of Object.entries(manifest.tableCounts)) {
         const [[result]] = await db.query('SELECT COUNT(*) AS n FROM ??', [table]);

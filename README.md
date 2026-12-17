@@ -3,20 +3,35 @@
 MVP académico de reclutamiento organizado en ocho módulos (M01–M08). El proyecto separa el frontend y el backend en dos aplicaciones npm independientes:
 
 - **Backend:** Node.js + Express 5 + TypeScript (ESM), con arquitectura de cuatro capas por módulo.
-- **Frontend:** Astro 5 + TypeScript + Tailwind CSS v4 + Flowbite.
+- **Frontend:** Astro 6 + TypeScript + Tailwind CSS v4 + Flowbite; compilación estática.
 - **Base de datos:** MySQL 8.0+ o MariaDB 10.6+ (InnoDB).
 - **API:** REST JSON bajo `/api/v1`, documentada con OpenAPI/Swagger.
 
-> **Estado actual:** el repositorio incluye la infraestructura base y el módulo `system` (comprobación de conexión). Los módulos funcionales M01–M08 están planificados y aún no implementados. Las rutas de `docs-mvp/API-PREVISTA.md` son un contrato planeado, no endpoints disponibles.
+**Estado de la copia local — 16 de diciembre de 2026:** los ocho módulos M01–M08 cuentan con implementación de API y frontend dentro del alcance documentado. Esto no significa que todos los requisitos del MVP estén cerrados: siguen pendientes validaciones de rúbrica, precisión, umbrales, retención y evaluación IHC integral. Consulta [requerimientos](docs-mvp/REQUERIMIENTOS.md), [reglas de negocio](docs-mvp/REGLAS-NEGOCIO.md) y [evidencias de progreso](docs-mvp/PROGRESO.md).
+
+| Módulo | Funciones implementadas |
+|---|---|
+| M01 — Usuarios | Registro de postulantes/reclutadores, sesión, permisos y perfil. |
+| M02 — Ofertas | Creación, requisitos, publicación, edición, cierre y consulta de ofertas. |
+| M03 — Postulaciones | Postulación a ofertas, carga privada de CV y consulta de postulaciones. |
+| M04 — CV | Extracción de texto de PDF, propuesta de perfil, corrección y confirmación por el postulante. |
+| M05 — Exámenes | Editor de pruebas, publicación, intentos, respuestas, envío y cierre por tiempo. |
+| M06 — Evaluación | Comparación con evidencia, asistencia IA indicativa y revisión humana. |
+| M07 — Selección | Resultados, comparación y decisiones humanas sobre postulaciones. |
+| M08 — Seguimiento | Estado e historial del proceso para el postulante. |
+
+Los endpoints disponibles se documentan en [Backend/openapi-implemented.yaml](Backend/openapi-implemented.yaml) y Swagger (`/api-docs/`). [El borrador OpenAPI](contratos/openapi-3.1-draft.yaml) y [API-PREVISTA](docs-mvp/API-PREVISTA.md) describen el contrato planeado, no el inventario de operaciones implementadas. El estado local puede incluir cambios aún no publicados en Railway.
 
 ## Requisitos previos
 
-- **Node.js >= 20.19.0** y npm. Verifica con `node -v` y `npm -v`.
+- **Node.js >= 24.0.0** y npm para trabajar con ambos proyectos. El backend declara un mínimo de 20.19.0, pero el frontend exige 24.0.0. Verifica con `node -v` y `npm -v`.
 - **MySQL 8.0+ o MariaDB 10.6+** en ejecución.
 - Un cliente MySQL (`mysql`) disponible en la terminal.
 - Git (opcional, solo si vas a clonar el repositorio).
 
 No existe un `package.json` en la raíz ni workspaces: las dependencias se instalan por separado dentro de `Backend/` y `Frontend/`.
+
+En Windows, si PowerShell bloquea `npm.ps1` o `npx.ps1`, utiliza `npm.cmd` y `npx.cmd` con los mismos argumentos, sin cambiar la política de ejecución.
 
 ## Estructura del proyecto
 
@@ -25,7 +40,8 @@ QoriTalento_MVP/
 ├── Backend/                  # API Express + TypeScript
 │   ├── src/
 │   │   ├── config/           # variables de entorno
-│   │   ├── modules/system/   # ejemplo de las cuatro capas
+│   │   ├── modules/          # auth, ofertas, postulaciones, cv, examenes,
+│   │   │                    # evaluacion, seleccion, seguimiento y system
 │   │   ├── shared/           # conexión MySQL y utilidades
 │   │   ├── app.ts            # montaje de rutas y Swagger
 │   │   └── server.ts         # punto de composición e inyección
@@ -38,6 +54,7 @@ QoriTalento_MVP/
 │   │   ├── modules/
 │   │   ├── pages/
 │   │   └── styles/
+│   ├── tests/                # scripts de navegador con Playwright
 │   └── package.json
 ├── database/                 # esquema completo y cargas de demostración
 │   ├── 01_schema_unified.sql # estructura completa (27 tablas)
@@ -45,12 +62,14 @@ QoriTalento_MVP/
 │   └── 03_seed_resultados_1000_postulantes.sql # carga adicional para resultados
 ├── contratos/                # OpenAPI planeado
 ├── docs-mvp/                 # requerimientos, reglas, arquitectura y progreso
+├── deploy/railway/README.md   # despliegue, copia/importación y configuración de IA
+├── Dockerfile                # compila ambos proyectos y sirve web + API con Express
 └── AGENTS.md                 # guía para agentes de IA
 ```
 
 ## 1. Preparar la base de datos
 
-Para una instalación nueva se usan dos scripts, en este orden: `database/01_schema_unified.sql` crea `qori_talento` con sus **27 tablas**, índices y relaciones; `database/02_seed_1000.sql` añade **1000 registros ficticios** para demostración.
+Para una instalación nueva, `database/01_schema_unified.sql` crea `qori_talento` con sus **27 tablas**, índices y relaciones. Después, si se necesitan datos de demostración, `database/02_seed_1000.sql` añade **1000 registros ficticios**. Las cargas de demostración son opcionales y no se ejecutan al iniciar la aplicación.
 
 El esquema usa `CREATE TABLE IF NOT EXISTS` y conserva los datos existentes, pero **no actualiza tablas antiguas**. Las migraciones históricas se retiraron de la carpeta para evitar confundirlas con la instalación completa; permanecen en el historial de Git. Una base de una versión anterior necesita una migración específica y revisión de su estructura antes de usar el backend actualizado.
 
@@ -156,6 +175,9 @@ DB_PORT=3306
 DB_USER=qori_app
 DB_PASSWORD=TU_PASSWORD_LOCAL
 DB_NAME=qori_talento
+SESSION_IDLE_MINUTES=30
+AI_PROVIDER=ollama
+GROQ_API_KEY=
 ```
 
 Instala dependencias y arranca:
@@ -165,7 +187,7 @@ npm install
 npm run dev
 ```
 
-El backend queda disponible en `http://127.0.0.1:3001`.
+El backend queda disponible en `http://127.0.0.1:3001`. El ejemplo anterior selecciona Ollama local; reemplaza las variables de IA copiadas de `.env.example` según el proveedor que vayas a usar. La revisión manual sigue disponible si falla la asistencia; consulta la sección de IA más abajo.
 
 ### Endpoints de comprobación
 
@@ -186,11 +208,19 @@ El backend queda disponible en `http://127.0.0.1:3001`.
 |---|---|---|
 | `NODE_ENV` | `development` | En `production` no se monta `db-check`. |
 | `PORT` | `3001` | Puerto HTTP del backend. |
+| `HOST` | `127.0.0.1` en desarrollo; `0.0.0.0` en producción | Dirección de escucha. |
+| `FRONTEND_DIST` | Sin definir | Directorio del build estático servido por Express; Docker lo configura. |
+| `SESSION_IDLE_MINUTES` | `30` en desarrollo | Tiempo de inactividad de sesión; obligatorio explícitamente en producción. |
 | `DB_HOST` | `127.0.0.1` | Host de MySQL/MariaDB. |
 | `DB_PORT` | `3306` | Puerto de MySQL/MariaDB. |
 | `DB_USER` | `qori_app` | Usuario de aplicación. |
 | `DB_PASSWORD` | *(vacío)* | Contraseña local; nunca se versiona. |
 | `DB_NAME` | `qori_talento` | Nombre de la base de datos. |
+| `AI_PROVIDER` | `groq` si hay clave; de lo contrario `ollama` | Selección explícita opcional: `groq` u `ollama`. |
+| `GROQ_API_KEY` | Sin definir | Clave privada necesaria al seleccionar Groq. |
+| `GROQ_MODEL` | `openai/gpt-oss-20b` | Modelo usado por el adaptador Groq; debe admitir el esquema de salida requerido. |
+
+La tabla describe los valores del código cuando la variable no está definida. `Backend/.env.example` incluye una plantilla de Groq: su clave de ejemplo debe sustituirse por una real o dejarse vacía al seleccionar Ollama. Nunca subas `.env`, claves ni copias de la base de datos a Git.
 
 ## 3. Configurar y ejecutar el frontend
 
@@ -202,9 +232,9 @@ npm install
 npm run dev
 ```
 
-Abre `http://127.0.0.1:4321/`. La página comprueba la API y la conexión a la base de datos.
+Abre `http://127.0.0.1:3009/` o la dirección que indique Astro si el puerto está ocupado. La página de inicio permite entrar como reclutador o postulante. El registro conserva el rol de la URL y lo sincroniza con el selector, el resumen y el endpoint correspondiente.
 
-El proxy `/api` hacia `http://127.0.0.1:3001` está configurado **solo para desarrollo** en `Frontend/astro.config.mjs`. En despliegue deberás configurar un reverse proxy o una URL de API con CORS y sesiones seguras.
+En desarrollo, el proxy `/api` de `Frontend/astro.config.mjs` envía las peticiones a `http://127.0.0.1:3001`; mantén el backend en otra terminal. Para el despliegue con Docker, Express sirve el frontend compilado y la API en el mismo origen. Los detalles están en la sección de despliegue.
 
 ## 4. Verificación y pruebas
 
@@ -223,6 +253,8 @@ npm run build   # compila a dist/
 - `npm run check` **no** typechequea la carpeta `tests/` (excluida en `tsconfig.json`).
 - Para ejecutar la versión compilada: `npm start` (desde `Backend/`).
 
+Las pruebas MySQL son optativas y se habilitan con `TEST_MYSQL=1`; requieren una base preparada y sus credenciales. No son necesarias para la suite habitual con repositorios falsos. Revisa el archivo concreto antes de ejecutar pruebas que escriban datos.
+
 ### Frontend
 
 ```powershell
@@ -232,14 +264,48 @@ npm run build   # genera dist/
 npm run preview # sirve la build localmente
 ```
 
-No hay linter ni pruebas automatizadas de frontend configuradas.
+Existen scripts de navegador con Playwright en `Frontend/tests/`. Se ejecutan directamente con Node; no hay un comando `npm test` de frontend ni un linter configurado. Por ejemplo, con la web levantada en otra terminal:
+
+```powershell
+node tests/registro-rol.browser.mjs http://127.0.0.1:3009
+node tests/evaluacion.browser.mjs http://127.0.0.1:3009
+```
+
+Estos dos scripts simulan la API y no crean cuentas ni evaluaciones reales. Usan Google Chrome instalado (`channel: 'chrome'`). Otros scripts pueden requerir Chromium de Playwright, una URL mediante variable de entorno, credenciales o datos preparados: revisa su encabezado antes de ejecutarlos. Para los que utilizan Chromium de Playwright, instala el navegador con `npx playwright install chromium`.
+
+Para comprobar el rol en el resultado estático, ejecuta primero `npm run build`, levanta `npm run preview` en otra terminal y pasa al script `registro-rol.browser.mjs` la URL que anuncie Astro. Sus capturas se guardan en `.impeccable/review/registro-rol/` a 1440/390 px en claro y oscuro.
+
+La última verificación local del 16 de diciembre de 2026 completó los checks y builds de ambos proyectos, 178 pruebas backend aprobadas (10 MySQL optativas omitidas) y la regresión de registro en navegador. La evidencia detallada está en [PROGRESO.md](docs-mvp/PROGRESO.md).
+
+## 5. Asistencia IA y revisión humana
+
+El módulo de evaluación admite dos proveedores configurados únicamente en el backend:
+
+- **Ollama local:** `AI_PROVIDER=ollama` y `GROQ_API_KEY` vacía. Requiere Ollama disponible en `http://127.0.0.1:11434` con el modelo `qwen2.5:7b-instruct` descargado. El adaptador utiliza esa dirección y ese modelo fijos.
+- **Groq para la demostración con perfiles ficticios:** `AI_PROVIDER=groq`, `GROQ_API_KEY` con la clave privada real y, opcionalmente, `GROQ_MODEL` (predeterminado `openai/gpt-oss-20b`). Seleccionar Groq sin clave impide el arranque. No expongas la clave en el frontend.
+
+Sin `AI_PROVIDER`, una clave Groq no vacía selecciona Groq; de lo contrario se usa Ollama. Un fallo del proveedor permite continuar con la revisión manual y no cambia automáticamente de proveedor.
+
+El CV se procesa como **PDF digital con texto**, mediante extracción clásica, sin OCR ni IA generativa para extraerlo. La asistencia IA compara requisitos con fuentes profesionales del perfil confirmado; sus sugerencias requieren revisión humana y no deciden contrataciones ni cambios de estado automáticamente. Los documentos se almacenan de forma privada. Consulta las [reglas y decisiones pendientes](docs-mvp/REGLAS-NEGOCIO.md).
+
+## 6. Despliegue con Docker y Railway
+
+El `Dockerfile` raíz usa Node 24, instala y compila cada proyecto por separado y genera una imagen que ejecuta Express. Express sirve `Frontend/dist` y `/api/v1` en el mismo dominio; no se necesita CORS entre la web y la API para este despliegue.
+
+En Railway se utiliza un servicio de aplicación desde la raíz del repositorio y un servicio MySQL con almacenamiento persistente. La configuración incluye `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3009`, `SESSION_IDLE_MINUTES`, la conexión privada a MySQL con `qori_app` y las variables del proveedor IA. Docker define `FRONTEND_DIST=/app/Frontend/dist`. Configura `/health` como healthcheck y 3009 como puerto de destino; la URL pública usa HTTPS sin añadir ese puerto.
+
+La imagen no instala Ollama ni descarga modelos: `127.0.0.1:11434` dentro del contenedor corresponde al propio contenedor. La guía de Railway configura Groq para la demostración con perfiles ficticios.
+
+El despliegue, las variables y la transferencia de datos se detallan en [deploy/railway/README.md](deploy/railway/README.md). Los comandos `npm run db:export` y `npm run db:import` se ejecutan desde `Backend/`; consulta esa guía antes de importar. La importación exige una base vacía y verifica el manifiesto y los PDF. No se ejecutan seeds automáticamente al desplegar. Los cambios locales deben publicarse en la rama desplegada para que Railway los incorpore.
 
 ## Solución de problemas
 
 - **`db-check` devuelve `503`:** confirma que MySQL está en ejecución, que `DB_PASSWORD` es correcta y que el usuario existe para el host usado. Prueba `mysql -u qori_app -p -h 127.0.0.1`.
-- **`EADDRINUSE` en el puerto 3001 o 4321:** cierra el proceso que lo ocupa o cambia `PORT` en `Backend/.env`. Si cambias el puerto del backend, actualiza también el proxy en `Frontend/astro.config.mjs`.
+- **`EADDRINUSE` en el puerto 3001 o 3009:** revisa qué proceso utiliza el puerto. `PORT` en `Backend/.env` cambia el puerto del backend; si lo cambias, actualiza también el proxy en `Frontend/astro.config.mjs`. Para el frontend, revisa la URL anunciada por Astro.
 - **Swagger da error o no encuentra el YAML:** inicia el backend desde `Backend/`, no desde la raíz del repositorio.
 - **PowerShell rechaza `<`:** usa `cmd /c "mysql -u root -p < database\01_schema_unified.sql"` o el comando `SOURCE` dentro del cliente MySQL.
 - **`npm install` falla en la raíz:** no hay `package.json` raíz. Ejecuta la instalación dentro de `Backend/` o `Frontend/`.
-- **El frontend muestra la API como “No disponible”:** verifica que el backend esté corriendo en `127.0.0.1:3001`. El proxy solo aplica en desarrollo.
-- **Versión de Node incorrecta:** actualiza a Node >= 20.19.0; `package.json` declara esa versión mínima.
+- **Fallan las peticiones `/api` desde el frontend:** en desarrollo, verifica que el backend esté corriendo en `127.0.0.1:3001`. En Docker, verifica `FRONTEND_DIST` y que la API responda en el mismo origen. `/health` por sí solo no confirma acceso a MySQL.
+- **La asistencia IA falla:** revisa el proveedor y sus variables. Para Groq sustituye la clave de ejemplo por una válida; para Ollama comprueba el servicio local y el modelo. Puedes continuar con la revisión manual.
+- **El backend no inicia en producción:** configura explícitamente `SESSION_IDLE_MINUTES` y comprueba las variables de IA y puertos.
+- **Versión de Node incorrecta:** usa Node >= 24.0.0 para ambos proyectos; el mínimo declarado por el backend por separado es 20.19.0.

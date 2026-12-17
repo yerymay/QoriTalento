@@ -51,6 +51,7 @@ describe('M01: API, autenticación y permisos',()=>{
   it('registra postulante activo, normaliza correo y nunca devuelve el hash',async()=>{
     const {app,repo}=setup();const res=await client(app).post('/api/v1/auth/candidates/register',{...candidate,email:' NUEVO@EXAMPLE.TEST '});
     expect(res.status).toBe(201);expect(res.body.user.email).toBe('nuevo@example.test');expect(res.body.user.account_state).toBe('ACTIVE');
+    expect(res.body.user.role).toBe('CANDIDATE');expect(repo.users[1].role).toBe('CANDIDATE');
     expect(res.body.user.password_hash).toBeUndefined();expect(repo.users[1].password_hash).toMatch(/^scrypt\$/);expect(repo.users[1].password_hash).not.toContain(candidate.password);
     expect((await client(app).post('/api/v1/auth/login',{email:candidate.email,password:candidate.password})).status).toBe(200);
   });
@@ -74,8 +75,9 @@ describe('M01: API, autenticación y permisos',()=>{
   });
   it('valida clase de reclutador, correo corporativo y teléfono particular',async()=>{
     const {app,repo}=setup();
-    for(const body of [{...candidate,kind:'ADMIN'},{...candidate,kind:'COMPANY',email:'empresa@gmail.com'},{...candidate,kind:'INDIVIDUAL'}]) expect((await client(app).post('/api/v1/auth/recruiters/register',body)).status).toBe(400);
-    expect((await client(app).post('/api/v1/auth/recruiters/register',{...candidate,kind:'COMPANY'})).status).toBe(201);
+    for(const body of [{...candidate,kind:'ADMIN'},{...candidate,kind:'COMPANY',role:'CANDIDATE'},{...candidate,kind:'COMPANY',email:'empresa@gmail.com'},{...candidate,kind:'INDIVIDUAL'}]) expect((await client(app).post('/api/v1/auth/recruiters/register',body)).status).toBe(400);
+    const registered=await client(app).post('/api/v1/auth/recruiters/register',{...candidate,kind:'COMPANY'});
+    expect(registered.status).toBe(201);expect(registered.body.user.role).toBe('RECRUITER');
     expect(repo.users[1].role).toBe('RECRUITER');expect(repo.users[1].kind).toBe('COMPANY');
   });
   it('rechaza credenciales erróneas y cuentas desactivadas',async()=>{

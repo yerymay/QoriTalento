@@ -29,7 +29,7 @@ export interface EvaluationChange { evaluation?: Evaluation; grades?: Grade[] }
 export interface EvaluacionRepository {
   read(ownerId: string, applicationId: string): Promise<EvaluationContext | null>;
   readJob(ownerId: string, jobId: string): Promise<EvaluationContext[] | null>;
-  // Relee fuentes bajo bloqueo. Nunca ejecutar Ollama dentro de esta transacción.
+  // Relee fuentes bajo bloqueo. Nunca consultar la IA dentro de esta transacción.
   change(ownerId: string, applicationId: string,
     decide: (context: EvaluationContext) => EvaluationChange): Promise<EvaluationContext | null>;
 }

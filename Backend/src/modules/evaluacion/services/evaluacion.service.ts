@@ -131,7 +131,7 @@ export class EvaluacionService {
         return { id: row.id, assessment: assessment({ rating: row.rating, source_refs: row.source_refs, explanation: row.explanation }, evaluation.sources) };
       });
       if (new Set(suggestions.map(s => s.id)).size !== suggestions.length) throw new Error();
-    } catch { throw new AppError(502, 'INVALID_AI_RESPONSE', 'Ollama devolvió evidencia o datos inválidos. Puedes reintentar o revisar manualmente.'); }
+    } catch { throw new AppError(502, 'INVALID_AI_RESPONSE', 'La IA devolvió evidencia o datos inválidos. Puedes reintentar o revisar manualmente.'); }
     const result = await this.repo.change(actor.id, id, context => {
       const current = this.current(context, body.revision);
       return { evaluation: { ...current, revision: current.revision + 1, model: this.assistant.model, prompt_version: 'm06-evidence-v1',

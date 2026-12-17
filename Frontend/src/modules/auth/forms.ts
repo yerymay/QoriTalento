@@ -1,6 +1,7 @@
 import { initRegistrationDropdowns } from './dropdown';
 import { auth, homeFor, type Role } from './auth.service';
 import { ApiError } from '../compartido/services/api';
+import { traducir } from '../compartido/i18n';
 export function initAuthForm() {
   const form=document.querySelector<HTMLFormElement>('[data-auth-form]');if(!form)return;
   const registration=form.dataset.authForm==='register';
@@ -8,7 +9,6 @@ export function initAuthForm() {
   const message=form.querySelector<HTMLElement>('[data-message]')!;
   const password=form.elements.namedItem('password') as HTMLInputElement;
   const role=form.querySelector<HTMLInputElement>('#role');
-  const roleValue=role;
   const confirmation=form.querySelector<HTMLInputElement>('#confirm_password');
   const kind=form.elements.namedItem('kind') as HTMLInputElement|null;
   const phone=form.elements.namedItem('phone') as HTMLInputElement|null;
@@ -35,10 +35,20 @@ export function initAuthForm() {
   retry.addEventListener('click',()=>{if(password.value)form.requestSubmit();else password.focus();});
   const validate=()=>{
     const recruiter=role?.value==='RECRUITER';
-    const roleSummary=form.parentElement?.querySelector<HTMLElement>('[data-role-summary]');if(roleSummary)roleSummary.textContent=recruiter?'Reclutador':'Postulante';
+    const roleSummary=form.parentElement?.querySelector<HTMLElement>('[data-role-summary]');
+    if(roleSummary){
+      roleSummary.dataset.i18n=recruiter?'texto.UmVjbHV0YWRvcg':'texto.UG9zdHVsYW50ZQ';
+      roleSummary.textContent=traducir(roleSummary.dataset.i18n);
+    }
     const group=form.querySelector<HTMLElement>('[data-recruiter]');if(group)group.hidden=!recruiter;
     if(kind)kind.disabled=!recruiter;
-    if(roleValue && role)roleValue.value=role.value;
+    if(registration && role){
+      const url=new URL(window.location.href);
+      if(url.searchParams.get('role')!==role.value){
+        url.searchParams.set('role',role.value);
+        window.history.replaceState(window.history.state,'',url);
+      }
+    }
     const signinLink=form.querySelector<HTMLAnchorElement>('[data-signin-link]');
     if(signinLink && role)signinLink.href=`/login?role=${role.value}`;
     const needsPhone=!!recruiter && kind?.value==='INDIVIDUAL';
@@ -95,8 +105,18 @@ export function initAuthForm() {
     if(hint)hint.textContent=choice.dataset.roleLabel==='Reclutador'?'Accede a tus ofertas y procesos de selección.':'Encuentra oportunidades y sigue tus postulaciones.';
   }));
   const requestedRole=new URLSearchParams(window.location.search).get('role');
-  if(registration && role && (requestedRole==='CANDIDATE' || requestedRole==='RECRUITER')){role.value=requestedRole;if(roleValue)roleValue.value=requestedRole;}
-  if(registration)initRegistrationDropdowns(form);
+  if(registration && role){
+    const syncRoleFromUrl=()=>{
+      const requested=new URLSearchParams(window.location.search).get('role');
+      role.value=requested==='CANDIDATE' || requested==='RECRUITER' ? requested : form.dataset.initialRole ?? 'CANDIDATE';
+    };
+    syncRoleFromUrl();
+    initRegistrationDropdowns(form);
+    window.addEventListener('popstate',()=>{
+      syncRoleFromUrl();
+      role.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+  }
   const initialRole=requestedRole==='CANDIDATE' || requestedRole==='RECRUITER' ? requestedRole : form.dataset.initialRole;
   const initialChoice=choices.find(choice=>choice.dataset.role===initialRole);
   initialChoice?.click();

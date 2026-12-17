@@ -25,7 +25,7 @@ import VozInline from '../../compartido/components/VozInline.astro';
     </div>
     <Button variant="ghost" data-reset-search type="button" hidden data-i18n="texto.TGltcGlhciBmaWx0cm9z">Limpiar filtros</Button>
   </div>
-</form> : <form data-job-search data-job-list-control role="search" class="flex flex-wrap items-center gap-3" hidden>
+</form> : <form data-job-search data-job-list-control role="search" class="flex scroll-mt-20 flex-wrap items-center gap-3" hidden>
       <div class="relative min-w-0 max-w-2xl flex-1 basis-64"><label for="job-search" class="sr-only" data-i18n="texto.QnVzY2FyIG9mZXJ0YXM">Buscar ofertas</label><svg class="ui-icon pointer-events-none absolute left-3 top-3.5 text-slate-600 dark:text-slate-300" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="job-search" name="q" type="search" maxlength="180" class="q-input !pr-14 !pl-11" data-i18n-placeholder="ofertas.lista.buscarCandPh" placeholder="Busca por cargo o ubicación" /><Button variant="icon" data-search-mic type="button" data-i18n-aria-label="ofertas.lista.buscarVozAria" aria-label="Buscar por voz" aria-controls="job-search" aria-pressed="false" class="absolute right-0.5 top-0.5"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></Button></div>
       <Button variant="ghost" data-reset-search type="button" hidden data-i18n="texto.TGltcGlhciBmaWx0cm9z">Limpiar filtros</Button>
     </form>}
@@ -56,8 +56,15 @@ import VozInline from '../../compartido/components/VozInline.astro';
     </div> : <ul data-job-list data-job-list-control class="grid gap-5 xl:grid-cols-2" hidden></ul>}
     <div data-action-menus></div>
     {owned && <p data-job-count role="status" class="px-5 text-sm text-slate-600 dark:text-slate-300"></p>}
-    <nav data-job-pagination data-job-list-control data-i18n-aria-label="ofertas.lista.paginacionAria" aria-label="Páginas de ofertas" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 pt-5 dark:border-slate-700" hidden>
-      <PageButton direction="previous" data-page-prev /><span data-page-label class="tabular-nums"></span><PageButton direction="next" data-page-next />
+    <nav data-job-pagination data-job-list-control data-i18n-aria-label="ofertas.lista.paginacionAria" aria-label="Páginas de ofertas" class:list={["flex items-center justify-between border-t border-slate-200 pt-5 dark:border-slate-700",owned?"flex-wrap gap-3 px-5":"flex-col gap-4 sm:flex-row"]} hidden>
+      {owned ? <><PageButton direction="previous" data-page-prev /><span data-page-label class="tabular-nums"></span><PageButton direction="next" data-page-next /></> : <>
+        <p data-page-range class="text-sm tabular-nums text-slate-600 dark:text-slate-300"></p>
+        <div class="grid w-full grid-cols-2 items-center gap-3 sm:flex sm:w-auto">
+          <PageButton direction="previous" data-page-prev class="order-2 sm:order-none" />
+          <span data-page-label role="status" class="order-1 col-span-2 text-center text-sm tabular-nums sm:order-none"></span>
+          <PageButton direction="next" data-page-next class="order-3 sm:order-none" />
+        </div>
+      </>}
     </nav>
     </Content>
   </section>

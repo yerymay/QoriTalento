@@ -32,18 +32,22 @@ export function initOfertas() {
   const serviceRetry=serviceError?.querySelector<HTMLButtonElement>('[data-job-list-retry]');
   let session: Session | undefined, job: Job | undefined, page = 1, epoch = 0;
   let hasSaved=false;
+  let listLoading=false, totalPages=1, focusList=false;
   let busy = false, dirty = false, baseline = '', query = new URLSearchParams();
   const listKeys = ['q','status','page'];
   const syncList = (push = false) => { const params = new URLSearchParams(query); params.set('page',String(page)); listLocation(params,listKeys,push); };
   const restoreList = () => {
     const params = new URLSearchParams(location.search); query = new URLSearchParams();
     if(params.get('q')) query.set('q',params.get('q')!.slice(0,160));
-    if(['DRAFT','PUBLISHED','CLOSED'].includes(params.get('status') ?? '')) query.set('status',params.get('status')!);
+    if(owned && ['DRAFT','PUBLISHED','CLOSED'].includes(params.get('status') ?? '')) query.set('status',params.get('status')!);
     page = /^[1-9]\d{0,5}$/.test(params.get('page') ?? '') ? Number(params.get('page')) : 1;
-    if(search){(search.elements.namedItem('q') as HTMLInputElement).value=query.get('q') ?? '';(search.elements.namedItem('status') as HTMLInputElement).value=query.get('status') ?? '';}
+    if(search){
+      (search.elements.namedItem('q') as HTMLInputElement).value=query.get('q') ?? '';
+      const status=search.elements.namedItem('status') as HTMLInputElement|null;if(status)status.value=query.get('status') ?? '';
+    }
     searchChips.forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.statusChip===(query.get('status') ?? ''))));
   };
-  if(view==='list'&&owned){restoreList();window.addEventListener('popstate',()=>{clearTimeout(searchTimer);restoreList();if(session)void load();});}
+  if(view==='list'){restoreList();window.addEventListener('popstate',()=>{clearTimeout(searchTimer);focusList=false;restoreList();if(session)void load();});}
   const back = document.querySelector<HTMLAnchorElement>('[data-offer-back]');
   if(back) setBackLink(back,returnDestination('/reclutador/ofertas'));
   let id = new URLSearchParams(location.search).get('id') ?? '';
@@ -202,10 +206,12 @@ export function initOfertas() {
     }
   }
   const loadList = async (retrying = false) => {
-    if(owned)syncList();
+    syncList();
     if(owned)for(const create of document.querySelectorAll<HTMLAnchorElement>('[data-create-header],[data-empty-create]'))create.href=withReturnTo('/reclutador/nueva-oferta');
     const run = ++epoch, loading = el('[data-job-list-loading]'), list = el('[data-job-list]');
-    loading.hidden = retrying; if(owned){resultPanel?.setAttribute('aria-busy','true');if(createHeader)createHeader.hidden=false;} clearActionMenus(); list.replaceChildren(); el('[data-job-empty]').hidden = true; listError && (listError.hidden = true);
+    listLoading=true;resultPanel?.setAttribute('aria-busy','true');
+    el<HTMLButtonElement>('[data-page-prev]').disabled=true;el<HTMLButtonElement>('[data-page-next]').disabled=true;
+    loading.hidden = retrying; if(owned && createHeader)createHeader.hidden=false; clearActionMenus(); list.replaceChildren(); el('[data-job-empty]').hidden = true; listError && (listError.hidden = true);
     if (serviceError && !retrying) serviceError.hidden = true;
     if (serviceRetry) { serviceRetry.disabled = retrying; serviceRetry.setAttribute('aria-busy', String(retrying)); text(serviceRetry, '[data-retry-label]', retrying ? 'Reintentando…' : 'Reintentar'); }
     if (resultPanel && !retrying) resultPanel.hidden = false;
@@ -291,17 +297,29 @@ export function initOfertas() {
         text(root, '[data-empty-text]', query.toString() ? 'Prueba con otro cargo o limpia los filtros para ver las ofertas disponibles.' : owned ? 'Crea tu primera oferta. Puedes guardarla como borrador y completarla cuando estés listo.' : 'Vuelve más adelante para conocer nuevas oportunidades.');
       }
       const pages = Math.max(1, Math.ceil(result.total / result.page_size));
-      el('[data-job-pagination]').hidden = owned ? empty : pages <= 1 && page === 1;
+      totalPages=pages;
+      el('[data-job-pagination]').hidden = empty;
       el('[data-page-label]').textContent = `Página ${page} de ${pages}`;
       el<HTMLButtonElement>('[data-page-prev]').disabled = page <= 1;
       el<HTMLButtonElement>('[data-page-next]').disabled = page >= pages;
+      if(!owned){
+        el('[data-page-range]').textContent=empty?'':`Mostrando ${(page-1)*result.page_size+1}–${(page-1)*result.page_size+result.items.length} de ${result.total} ${result.total===1?'oferta':'ofertas'}`;
+        el('[data-page-prev]').title=page<=1?'Ya estás en la primera página':'Ir a la página anterior';
+        el('[data-page-next]').title=page>=pages?'Ya estás en la última página':'Ir a la página siguiente';
+        if(focusList && !empty){
+          focusList=false;
+          const firstLink=list.querySelector<HTMLAnchorElement>('[data-job-link]');
+          firstLink?.focus({preventScroll:true});
+          search?.scrollIntoView({block:'start',behavior:'instant'});
+        }
+      }
     } catch (error) { if (run === epoch) {
       if (error instanceof ApiError && (error.status === 401 || ['ACCOUNT_INACTIVE', 'FORBIDDEN'].includes(error.code ?? ''))) { document.dispatchEvent(new CustomEvent('qori:auth-error', { detail: error })); }
       else if (error instanceof ApiError && error.status >= 500 && serviceError) { feedback.hidden = true; recovery.hidden = true; serviceError.hidden = false; if(resultPanel) resultPanel.hidden = true; }
       else if (listError) { feedback.hidden = true; recovery.hidden = true; if(serviceError) serviceError.hidden = true; if(resultPanel) resultPanel.hidden = false; listError.hidden = false; text(listError, '[data-job-list-error-text]', !navigator.onLine ? 'No hay conexión. Tu búsqueda sigue aquí; vuelve a intentarlo cuando se restablezca la red.' : 'No se pudieron cargar las ofertas. Comprueba la conexión y vuelve a intentarlo.'); }
       else failure(error, true);
     } }
-    finally { if (run === epoch) {loading.hidden = true;resultPanel?.removeAttribute('aria-busy');if(serviceRetry){serviceRetry.disabled=false;serviceRetry.setAttribute('aria-busy','false');text(serviceRetry,'[data-retry-label]','Reintentar');}} }
+    finally { if (run === epoch) {listLoading=false;loading.hidden = true;resultPanel?.removeAttribute('aria-busy');if(serviceRetry){serviceRetry.disabled=false;serviceRetry.setAttribute('aria-busy','false');text(serviceRetry,'[data-retry-label]','Reintentar');}} }
   };
   const load = async () => {
     if (!session) return;
@@ -416,7 +434,7 @@ window.addEventListener('pagehide',()=>size.disconnect());
     finally { if (session) setBusy(false); }
   });
   search?.addEventListener('submit', event => {
-    event.preventDefault(); if (busy || !session) return; clearTimeout(searchTimer); query = new URLSearchParams();
+    event.preventDefault(); if (busy || !session) return; clearTimeout(searchTimer);focusList=false; query = new URLSearchParams();
     const data = new FormData(search);
     for (const name of ['q', 'status']) { const value = String(data.get(name) ?? '').trim(); if (value) query.set(name, value); }
     page = 1; void load();
@@ -433,20 +451,24 @@ window.addEventListener('pagehide',()=>size.disconnect());
     }));
   }
   const resetSearch = () => {
-    if(busy || !session)return;clearTimeout(searchTimer);search?.reset();statusFilter?.reset();
+    if(busy || !session)return;clearTimeout(searchTimer);focusList=false;search?.reset();statusFilter?.reset();
     searchChips.forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.statusChip==='')));
     query=new URLSearchParams();page=1;void load();
   };
   root.querySelector('[data-empty-reset]')?.addEventListener('click',resetSearch);
   root.querySelector('[data-reset-search]')?.addEventListener('click',resetSearch);
-  root.querySelector('[data-page-prev]')?.addEventListener('click', () => { if (!busy && page > 1) { page--; if(owned)syncList(true); void load(); } });
-  root.querySelector('[data-page-next]')?.addEventListener('click', () => { if (busy) return; page++; if(owned)syncList(true); void load(); });
+  const changePage=(direction:number)=>{
+    if(busy || listLoading || !session || page+direction<1 || page+direction>totalPages)return;
+    clearTimeout(searchTimer);page+=direction;focusList=!owned;syncList(true);void load();
+  };
+  root.querySelector('[data-page-prev]')?.addEventListener('click', () => changePage(-1));
+  root.querySelector('[data-page-next]')?.addEventListener('click', () => changePage(1));
   listError?.querySelector('[data-job-list-retry]')?.addEventListener('click', () => void loadList());
   serviceRetry?.addEventListener('click', () => void loadList(true));
   el('[data-job-retry]').addEventListener('click', () => void load());
   document.addEventListener('qori:session', event => { session = (event as CustomEvent<Session>).detail; void load(); });
   document.addEventListener('qori:session-cleared', () => {
-    if(createHeader)createHeader.hidden=true;clearTimeout(searchTimer);epoch++; session = undefined; job = undefined;hasSaved=false; dirty = false; busy = false; form?.reset();wizard?.reset(); dialog?.close();
+    if(createHeader)createHeader.hidden=true;clearTimeout(searchTimer);epoch++; session = undefined; job = undefined;hasSaved=false; dirty = false; busy = false;listLoading=false;focusList=false; form?.reset();wizard?.reset(); dialog?.close();
     clearActionMenus(); root.querySelector('[data-job-list]')?.replaceChildren();
     root.querySelector('[data-job-detail]')?.setAttribute('hidden', '');
     root.querySelector('[data-job-editor]')?.setAttribute('hidden', '');
